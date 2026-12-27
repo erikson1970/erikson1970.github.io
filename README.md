@@ -13,7 +13,8 @@ Personal site and project host for [erikson1970](https://github.com/erikson1970)
     ├── representing-3d-shapes/  Epicycles vs wires vs mesh — see projects/representing-3d-shapes/README.md
     ├── plant_models/   Interactive thermal plant models — see projects/plant_models/README.md
     ├── HVAC-stuff/     Home heating & cooling analyses — see projects/HVAC-stuff/README.md
-    └── exotic-heat-engines/  Thermoacoustic and other unusual engines — see its README.md
+    ├── exotic-heat-engines/  Thermoacoustic and other unusual engines — see its README.md
+    └── cosmology/      Expanding-universe models — see projects/cosmology/README.md
 ```
 
 The root is a small, static landing page — no framework, no backend, no
@@ -52,3 +53,7 @@ split per project. See `AGENTS.md` for the full development workflow
   (Rijke tube, the Space Shuttle refrigerator, the Los Alamos
   traveling-wave engine, a gas-fired LNG liquefier). See
   `projects/exotic-heat-engines/README.md`.
+- **[Cosmology](projects/cosmology/)** — interactive expanding universes,
+  starting with a redshift lab on the surface of an expanding sphere that
+  separates motion from expansion for two observers. See
+  `projects/cosmology/README.md`.

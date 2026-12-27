@@ -2,7 +2,8 @@
 
 Open-issue tracker for `erikson1970.github.io` as a whole (the root landing
 page, `projects/world-history/`, `projects/representing-3d-shapes/`,
-`projects/plant_models/`, `projects/HVAC-stuff/`, and any future project) —
+`projects/plant_models/`, `projects/HVAC-stuff/`,
+`projects/exotic-heat-engines/`, `projects/cosmology/`, and any future project) —
 one shared, continuous history, not split per project.
 
 Severity:
