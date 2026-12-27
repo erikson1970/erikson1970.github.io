@@ -720,7 +720,17 @@ Gravity (SPEC section 14) is out of scope.
 | M19-5 | 360 px to desktop, light and dark, keyboard, reduced motion | SPEC § 11 | Met (ad hoc) | Headless Chrome checks, not committed |
 | M19-6 | Static-only, self-contained page | AGENTS.md § Project intent | Met | One HTML file, Google Fonts only |
 
-Milestone council review: pending; required before the merge to `main`.
+### Milestone 19 council review
+
+Reviewed 2026-12-27 by an independent council reviewer covering all three
+lenses: content integrity PASS_WITH_MINOR_ISSUES, static-site constraints PASS,
+process & documentation PASS_WITH_MINOR_ISSUES. No gatekeepers. The reviewer's
+own integrator, written from the SPEC formulas, agreed with the page on 4,230
+observations. Fixed inline: the first-light caption (and SPEC § 10) wrongly said
+every observer sees galaxies in order of starting distance; captions for
+blueshifts seen from C, for no light at all, for nothing moving or growing, and
+for a near-immediate turnaround; legend entries for lines that are not drawn.
+See `ISSUES.md` § Milestone council reviews. Merged to `main`.
 
 ## v0.1 definition of done (forward-looking; not yet in scope)
 

@@ -185,7 +185,7 @@ The left panel is the view from C. The right panel is the view from an outer gal
 - *Nobody is the center.* In an expanding universe the outer galaxy also sees the others recede, though a neighbor moving its way can show little redshift or even a blueshift.
 - *Expansion only:* both observers' points fall on the same curve.
 - *Motion only:* they do not. In the default arrangement with `H0 = 0`, at t = 4, G1 sees G2 slightly blueshifted (z = -0.009) and G4 strongly redshifted (0.920).
-- *First light:* galaxies appear in order of starting distance. At the defaults G1 sees G2 first (t = 0.57), then C, G5, G3 and finally G4 (t = 1.55).
+- *First light:* C sees galaxies in order of starting distance; a moving observer may not (corrected in the Milestone 19 review). At the defaults G1 sees G2 first (t = 0.57), then C, G5, G3 and finally G4 (t = 1.55).
 - *Recollapse:* redshift outlives expansion. See preset 6.
 
 **Presets**

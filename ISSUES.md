@@ -550,3 +550,16 @@ independent council reviewer covering all three lenses.
 
 No gatekeepers. Minor fixed inline: arrival short of Saturn, shutdown phase
 handling, prose figures, preset wording, assumed alloy label.
+
+### Milestone 19 — Cosmology section: Expanding Sphere Redshift Lab
+Reviewed 2026-12-27 on branch `feature/expanding-sphere` vs. `main` by one
+independent council reviewer covering all three lenses.
+
+| Lens | Verdict |
+|---|---|
+| Content integrity & plausibility | PASS_WITH_MINOR_ISSUES |
+| Static-site architecture / constraints | PASS |
+| Process & documentation consistency | PASS_WITH_MINOR_ISSUES |
+
+No gatekeepers. Minor fixed inline: first-light caption (also in the SPEC),
+four edge-case captions, legend entries for undrawn lines, this review record.
