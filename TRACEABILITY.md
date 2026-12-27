@@ -705,6 +705,33 @@ reviewer could not confirm from the summary (oxygen–hydrogen exhaust tuning,
 1970s coffee-can reactor, Orbiter) are in the authors' note supplied by the
 user. See `ISSUES.md` § Milestone council reviews. Merged to `main`.
 
+## Milestone 19 — Cosmology section: Expanding Sphere Redshift Lab
+
+Goal (user request, 2026-12-27): build version 1 of the simulator specified in
+`projects/cosmology/expanding-sphere/SPEC.md` and open a Cosmology section for it.
+Gravity (SPEC section 14) is out of scope.
+
+| Req | Requirement | Source | Status | Evidence |
+|---|---|---|---|---|
+| M19-1 | New Cosmology section | SPEC § 2 | Met | `projects/cosmology/` with section `index.html` and `README.md`; linked from the root landing page, root `README.md` and `AGENTS.md` § Repository structure |
+| M19-2 | Physics matches the acceptance tables | SPEC § 12 | Met | `?test=1` runs 53 checks, all passing (tolerance 1e-4 or tighter), covering every row of the tables |
+| M19-3 | Two observers, sky views, readouts, shared charts, observable-universe edge and optional lines | SPEC §§ 7–10 | Met | `projects/cosmology/expanding-sphere/index.html` |
+| M19-4 | Four expansion laws, editable arrangement, eight presets | SPEC §§ 3–5, 10 | Met | Same page; preset figures quoted in the text re-derived from the model |
+| M19-5 | 360 px to desktop, light and dark, keyboard, reduced motion | SPEC § 11 | Met (ad hoc) | Headless Chrome checks, not committed |
+| M19-6 | Static-only, self-contained page | AGENTS.md § Project intent | Met | One HTML file, Google Fonts only |
+
+### Milestone 19 council review
+
+Reviewed 2026-12-27 by an independent council reviewer covering all three
+lenses: content integrity PASS_WITH_MINOR_ISSUES, static-site constraints PASS,
+process & documentation PASS_WITH_MINOR_ISSUES. No gatekeepers. The reviewer's
+own integrator, written from the SPEC formulas, agreed with the page on 4,230
+observations. Fixed inline: the first-light caption (and SPEC § 10) wrongly said
+every observer sees galaxies in order of starting distance; captions for
+blueshifts seen from C, for no light at all, for nothing moving or growing, and
+for a near-immediate turnaround; legend entries for lines that are not drawn.
+See `ISSUES.md` § Milestone council reviews. Merged to `main`.
+
 ## v0.1 definition of done (forward-looking; not yet in scope)
 
 Tracked here so later milestones can check items off against `AGENTS.md`'s

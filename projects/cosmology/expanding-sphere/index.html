@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Expanding Sphere Redshift Lab</title>
+<meta name="description" content="A two-dimensional universe on the surface of an expanding sphere: six galaxies, two observers, and how much of each redshift comes from motion and how much from expansion.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Same family as the Thermoacoustics Lab: inputs in a left rail, the live picture on the right.
+   Colour jobs: red/blue is always redshift/blueshift; obsC/obsO tell the two observers apart
+   (with circle/triangle markers); exp/mot split a redshift into expansion and motion. */
+:root {
+  --bg: #eef0ee; --panel: #f8f9f8; --raised: #ffffff; --ink: #1b2120; --muted: #5c6763; --line: #d1d8d5;
+  --steel: #3c5560; --copper: #a05a2c; --ok: #2e7d4f; --ok-bg: #e1f1e7; --warn: #8a4f04; --warn-bg: #fbefd9; --danger: #b42318; --danger-bg: #fbe3e0;
+  --red: #c2281c; --blue: #1f5fc0; --mid: #a3aaa7; --obsC: #6d4fc2; --obsO: #0f8a6d; --exp: #b57a00; --mot: #0b84a5;
+  --globe1: #ffffff; --globe2: #d5dcd9; --grid: #6d7c77; --shade: #2a3532;
+  --f-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --f-body: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111615; --panel: #171e1c; --raised: #1d2522; --ink: #e2e9e6; --muted: #91a09a; --line: #2b3633;
+    --steel: #4a6673; --copper: #d99460; --ok: #5cc48f; --ok-bg: #12301f; --warn: #e7ad48; --warn-bg: #33270f; --danger: #ff8a7a; --danger-bg: #3a1714;
+    --red: #f0553f; --blue: #5a9cf5; --mid: #7b8782; --obsC: #9a7ce8; --obsO: #2a9d7c; --exp: #c98a1c; --mot: #2391b8;
+    --globe1: #46574f; --globe2: #2c3935; --grid: #83948e; --shade: #000000; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.45; }
+.site-crumb { font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 10px 20px 0; max-width: 1400px; margin: 0 auto; color: var(--muted); }
+.site-crumb a { color: inherit; }
+.wrap { max-width: 1400px; margin: 0 auto; padding: 20px 20px 40px; display: flex; flex-direction: column; gap: 16px; }
+@media (max-width: 480px) { .wrap { padding-inline: 12px; } .site-crumb { padding-inline: 12px; } }
+.eyebrow { margin: 0 0 2px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 0; font-family: var(--f-display); font-weight: 700; font-size: clamp(28px, 4vw, 40px); line-height: 1.05; text-wrap: balance; }
+h1 .ver { font-family: var(--f-mono); font-size: .42em; font-weight: 500; color: var(--muted); vertical-align: .55em; margin-left: 6px; }
+.sub { font-size: 14px; color: var(--muted); max-width: 76ch; margin: 4px 0 0; }
+.grid { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 16px; align-items: start; }
+.rail, .stage { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+@media (max-width: 960px) { .grid { grid-template-columns: minmax(0, 1fr); } .stage { order: -1; } }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; min-width: 0; }
+.rail .card { display: flex; flex-direction: column; gap: 9px; }
+h2 { margin: 0; font-family: var(--f-display); font-weight: 600; font-size: 19px; }
+h3 { margin: 0; font-family: var(--f-display); font-weight: 600; font-size: 16px; }
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; margin-bottom: 6px; }
+.hint { font-size: 12.5px; color: var(--muted); margin: 0; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+button, select, input { font: inherit; color: var(--ink); }
+.btn, .presets button, select { font-size: 13px; background: var(--raised); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; min-height: 34px; cursor: pointer; }
+.btn:hover, .presets button:hover { border-color: var(--copper); }
+.btn.go { background: var(--steel); border-color: var(--steel); color: #fff; min-width: 74px; font-weight: 600; }
+.presets button[aria-pressed="true"] { background: var(--steel); border-color: var(--steel); color: #fff; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { font-size: 12.5px; padding: 4px 10px; min-height: 32px; border: 0; background: var(--raised); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--steel); color: #fff; }
+:focus-visible { outline: 2px solid var(--copper); outline-offset: 2px; }
+.seg button:focus-visible { outline-offset: -3px; }
+.ctl { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; align-items: baseline; font-size: 13.5px; }
+.ctl output { font-family: var(--f-mono); font-size: 13px; }
+.ctl input { grid-column: 1 / -1; width: 100%; height: 26px; margin: 0; accent-color: var(--copper); }
+.fld { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; font-size: 13.5px; }
+.chk { display: flex; gap: 8px; align-items: center; font-size: 13.5px; min-height: 28px; }
+.chk input { width: 18px; height: 18px; margin: 0; accent-color: var(--copper); flex: none; }
+.ratio { font-family: var(--f-mono); font-size: 13px; padding-top: 8px; border-top: 1px solid var(--line); }
+summary { cursor: pointer; font-family: var(--f-display); font-weight: 600; font-size: 19px; min-height: 28px; }
+.arr { width: 100%; border-collapse: collapse; font-size: 11px; margin: 8px 0; }
+.arr th { font-weight: 500; color: var(--muted); padding: 2px 1px; text-align: center; vertical-align: bottom; line-height: 1.2; }
+.arr td { padding: 2px 1px; text-align: center; }
+.arr input { width: 100%; min-width: 0; font-family: var(--f-mono); font-size: 12px; padding: 5px 2px; text-align: center; border: 1px solid var(--line); border-radius: 4px; background: var(--raised); appearance: textfield; -moz-appearance: textfield; }
+.arr input::-webkit-inner-spin-button { display: none; }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+@media (max-width: 700px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kpi { background: var(--panel); padding: 8px 11px; min-width: 0; }
+.kpi .k { font-size: 12px; color: var(--muted); }
+.kpi .v { font-size: 21px; font-weight: 500; white-space: nowrap; }
+.kpi .s { font-size: 12px; color: var(--muted); }
+.flags { display: flex; flex-wrap: wrap; gap: 6px; min-height: 26px; }
+.chip { font-size: 12.5px; font-weight: 600; padding: 3px 9px; border-radius: 5px; color: var(--ok); background: var(--ok-bg); }
+.chip.warn { color: var(--warn); background: var(--warn-bg); }
+canvas { display: block; width: 100%; }
+#sphere { height: min(56vh, 520px); min-height: 320px; touch-action: none; cursor: grab; border-radius: 6px; }
+#sphere:active { cursor: grabbing; }
+.play { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto; gap: 8px 10px; align-items: center; margin-top: 10px; }
+.play output { font-family: var(--f-mono); font-size: 13px; min-width: 74px; text-align: right; }
+@media (max-width: 600px) { .play { grid-template-columns: auto auto 1fr auto; } .play .scrub { grid-column: 1 / -1; grid-row: 2; } }
+.scrub { position: relative; padding-bottom: 14px; }
+.scrub input { width: 100%; height: 26px; margin: 0; display: block; accent-color: var(--copper); }
+.scrub i { position: absolute; top: 22px; font-style: normal; font-size: 11px; color: var(--muted); transform: translateX(-50%); white-space: nowrap; }
+.scrub i::before { content: ""; position: absolute; left: 50%; top: -7px; height: 7px; width: 2px; background: var(--muted); }
+.scrub i.end { transform: translateX(-100%); } .scrub i.end::before { left: auto; right: 0; }
+.opts { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; margin-top: 8px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--muted); align-items: center; }
+.legend b { display: inline-block; vertical-align: middle; margin-right: 5px; }
+.ln { width: 18px; height: 0; border-top: 2px solid; }
+.ramp { width: 74px; height: 9px; border-radius: 2px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; }
+.ring { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--ink); }
+.ring.d { border-style: dashed; }
+.tri { width: 0; height: 0; border: 6px solid transparent; border-top-width: 0; border-bottom: 10px solid; }
+.duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 1080px) { .duo, .trio { grid-template-columns: minmax(0, 1fr); } }
+.sky { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 14px; }
+@media (max-width: 560px) { .sky { grid-template-columns: minmax(0, 1fr); } }
+.obsC { border-top: 3px solid var(--obsC); } .obsO { border-top: 3px solid var(--obsO); }
+.dial { height: 280px; } .fall { height: 280px; cursor: crosshair; touch-action: pan-y; }
+.chart { height: 270px; }
+.tbl { overflow-x: auto; margin-top: 8px; }
+table.t { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.t th { text-align: right; font-size: 12px; color: var(--muted); font-weight: 500; padding: 4px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.t td { text-align: right; padding: 3px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; font-family: var(--f-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+table.t th:first-child, table.t td:first-child, table.t .l { text-align: left; }
+table.t tbody tr { cursor: pointer; }
+table.t tbody tr:hover td { background: var(--raised); }
+table.t tr.cur td { background: var(--raised); box-shadow: inset 0 2px 0 var(--copper), inset 0 -2px 0 var(--copper); }
+.pick { border: 0; background: none; padding: 3px 4px; min-height: 28px; min-width: 40px; text-align: left; font-family: var(--f-body); font-weight: 600; font-size: 14px; cursor: pointer; }
+.pick b { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; border: 1.5px solid transparent; }
+.split { position: relative; width: 104px; height: 10px; }
+.split u { position: absolute; top: -2px; bottom: -2px; width: 1px; background: var(--muted); }
+.split i { position: absolute; top: 0; height: 100%; border-radius: 2px; }
+.sm { font-size: 11px; color: var(--muted); }
+.notice { font-size: 15px; margin: 0; max-width: 92ch; }
+.notes { font-size: 14px; }
+.notes > div { max-width: 86ch; color: var(--muted); }
+.notes b { color: var(--ink); font-weight: 600; } .notes p { margin: 8px 0; } .notes ul { margin: 6px 0; padding-left: 20px; }
+.notes code { font-family: var(--f-mono); font-size: .92em; color: var(--ink); overflow-wrap: anywhere; }
+#tip { position: fixed; z-index: 9; pointer-events: none; background: var(--raised); border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; font-size: 12.5px; line-height: 1.4; box-shadow: 0 3px 12px rgb(0 0 0 / .18); max-width: 260px; white-space: pre-line; }
+.pass { color: var(--ok); } .fail { color: var(--danger); font-weight: 600; }
+</style>
+</head>
+<body>
+<nav class="site-crumb" aria-label="Breadcrumb"><a href="../../../">erikson1970</a> / <a href="../">Cosmology</a> / <span>Expanding Sphere Redshift Lab</span></nav>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Cosmology · a universe with two dimensions</p>
+    <h1>Expanding Sphere Redshift Lab <span class="ver">v1.0</span></h1>
+    <p class="sub">The whole universe here is the surface of a sphere. Six galaxies start close together and drift apart, partly because they move and partly because the sphere grows. Watch what two of them see, and how much of each redshift comes from motion and how much from expansion.</p>
+  </header>
+
+  <section class="card" id="tests" hidden><h2 id="testHead">Acceptance tests</h2><div class="tbl"><table class="t"><thead><tr><th>Test</th><th>Result</th><th>Got</th><th>Expected</th></tr></thead><tbody id="testRows"></tbody></table></div></section>
+
+  <div class="grid">
+    <aside class="rail" aria-label="Inputs">
+      <section class="card">
+        <h2>Experiments</h2>
+        <div class="presets" id="presets"></div>
+        <p class="hint" id="presetNote" aria-live="polite"></p>
+      </section>
+      <section class="card">
+        <h2>Universe</h2>
+        <label class="fld">Expansion law <select id="law"><option value="accelerating">Accelerating</option><option value="coasting">Coasting</option><option value="decelerating">Decelerating</option><option value="recollapsing">Recollapsing</option></select></label>
+        <div id="sliders"></div>
+        <label class="chk"><input type="checkbox" id="drag"> Motion fades as space expands</label>
+        <p class="hint" id="dragNote" hidden>Off is not physical. It is here for comparison.</p>
+        <div class="ratio" id="ratio"></div>
+      </section>
+      <details class="card">
+        <summary>Starting arrangement</summary>
+        <table class="arr" id="arr"><thead><tr><th></th><th>Bearing °</th><th>Distance × θ₀</th><th>Speed × β₀</th><th>Heading °</th><th>Mass</th></tr></thead><tbody></tbody></table>
+        <div class="presets"><button type="button" id="aDef">Default</button><button type="button" id="aRnd">Reshuffle</button><button type="button" id="aPen">Regular pentagon</button></div>
+        <p class="hint" id="arrNote"></p>
+      </details>
+    </aside>
+
+    <main class="stage">
+      <section class="kpis" id="kpis" aria-label="State of the universe"></section>
+      <section class="card">
+        <div class="head"><h2>The universe now</h2>
+          <div class="seg" role="group" aria-label="Sphere size"><button type="button" id="szTrue" aria-pressed="true">True size</button><button type="button" id="szFix" aria-pressed="false">Fixed size</button></div></div>
+        <canvas id="sphere" tabindex="0" role="img" aria-label="Sphere with six galaxies. Drag or use the arrow keys to rotate. Tap a galaxy to select it."></canvas>
+        <div class="play">
+          <button type="button" class="btn go" id="play">Play</button><button type="button" class="btn" id="reset">Reset</button>
+          <div class="scrub" id="scrub"><input type="range" id="time" min="0" max="1000" step="1" value="0" aria-label="Time"></div>
+          <output id="timeOut" for="time"></output>
+          <select id="speed" aria-label="Playback speed"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+        </div>
+        <div class="opts">
+          <label class="fld">What can be seen by <select id="edgeObs"><option value="C">C</option><option value="O">G1</option></select></label>
+          <label class="chk"><input type="checkbox" id="lnHub"> Recession at light speed</label>
+          <label class="chk"><input type="checkbox" id="lnEH"> Point of no return</label>
+        </div>
+        <div class="legend" style="margin-top:8px" id="lgSphere"></div>
+      </section>
+      <div class="flags" id="flags" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <section class="duo" aria-label="What two observers see">
+    <section class="card obsC"><div class="head"><h2>View from C</h2><span class="hint">the galaxy in the middle</span></div><div id="panC"></div></section>
+    <section class="card obsO"><div class="head"><h2>View from <span id="outName">G1</span></h2><label class="fld">Observer <select id="outer"><option value="1">G1</option><option value="2">G2</option><option value="3">G3</option><option value="4">G4</option><option value="5">G5</option></select></label></div><div id="panO"></div></section>
+  </section>
+  <div class="legend" id="lgSky"></div>
+
+  <section class="card"><h2>What to notice</h2><p class="notice" id="notice"></p></section>
+
+  <section class="trio" aria-label="Charts comparing both observers">
+    <section class="card"><div class="head"><h2>Redshift against distance now</h2></div><canvas class="chart" id="cHub" role="img" aria-label="Hubble diagram: redshift against current distance. Values are in the tables above."></canvas><div class="legend obsLg"></div></section>
+    <section class="card"><div class="head"><h2>Redshift against time</h2></div><canvas class="chart" id="cTime" role="img" aria-label="Redshift of every galaxy against time, for both observers."></canvas><div class="legend obsLg"></div></section>
+    <section class="card"><div class="head"><h2>Redshift against velocity now</h2></div><canvas class="chart" id="cVel" role="img" aria-label="Redshift against current relative velocity. Values are in the tables above."></canvas><div class="legend obsLg"></div></section>
+  </section>
+
+  <details class="card notes"><summary>How this works</summary><div>
+    <p><b>The universe is the surface only.</b> Nothing exists inside or outside the sphere, and light travels along the surface. The sphere's center is not a place in this universe, and galaxy C is only "central" because the others were placed around it.</p>
+    <p><b>Limits.</b> There is no gravity: the galaxies do not attract each other, and the expansion law is chosen by you, not worked out from their mass. Mass only sets how bright a galaxy is. Light that goes the long way round the sphere is ignored.</p>
+    <p><b>Size.</b> <code>R(t) = R₀·a(t)</code>, with <code>a(0) = 1</code> and starting rate <code>H₀</code>. Coasting: <code>a = 1 + H₀t</code>. Decelerating: <code>a = (1 + 1.5·H₀t)^(2/3)</code>. Accelerating: <code>a = exp(H₀t)</code>. Recollapsing is the cycloid of a closed, matter-filled universe, <code>a = (a_max/2)(1 − cos ψ)</code> with <code>a_max = 1 + (H₀R₀/c)²</code>. The speed of light stays fixed at <code>c = 2πR₀κ</code>.</p>
+    <p><b>Motion.</b> Each galaxy follows a great circle. Its momentum fades as space expands, <code>p = p₀/a</code>, and grows again if space contracts.</p>
+    <p><b>Velocity now.</b> For two galaxies an angle θ apart, <code>dD/dt = (dR/dt)·θ + v_motion</code>. This can exceed c. No galaxy ever overtakes a light beam next to it; there is simply more and more space in between.</p>
+    <p><b>Redshift.</b> Light that arrives at time t₀ left at an earlier time tₑ, found by requiring that light could just cover the angle between where the source <i>was</i> and where the observer <i>is</i>. Then <code>1 + z = E·Dₛ·Dₒ</code>, where <code>E = a(t₀)/a(tₑ)</code> is how much space stretched on the way, <code>Dₛ = γₛ(1 − βₛ·k)</code> is the Doppler factor of the source when it emitted, and <code>Dₒ = 1/(γₒ(1 − βₒ·k))</code> that of the observer on arrival (k is the light's direction). Because these multiply, the bars split z by logarithms: <code>ln E</code> against <code>ln(Dₛ·Dₒ)</code>.</p>
+    <p><b>The edge.</b> Since the start, light has covered the angle <code>η(t) = ∫ c dt/R</code>. A galaxy is first seen when that reaches its <i>starting</i> position, whatever the galaxy has done since. The point of no return is the angle light can still cover before the end of time.</p>
+    <p><b>The sky.</b> Bearings are measured from a direction the observer carries along (0° starts toward C; for C, toward G1), counterclockwise as seen from outside the sphere. A moving observer sees sources crowd toward its direction of travel (aberration). Brightness follows <code>F = L / (2πR(t₀)·sin θ·E²·Dₛ³·Dₒ²)</code>, the two-dimensional version of the usual flux law. The sphere refocuses light at the opposite point, so sources near there look bright.</p>
+    <p>Units: lengths in R₀, times in T (2 seconds of playback at 1×), velocities in c. Add <code>?test=1</code> to the address to run the built-in physics checks.</p>
+  </div></details>
+</div>
+<div id="tip" hidden></div>
+
+<script>
+// =====================================================================================
+// Physics. Pure functions, no drawing, no DOM.
+// Everything is computed in conformal angle eta (the angle light has covered since t = 0),
+// because light then moves at unit angular speed and a, t and eta have closed forms.
+// Units: R0 = 1, time in T, c = 2 pi kappa.
+// =====================================================================================
+const Phys = (() => {
+  'use strict';
+  const { PI, sin, cos, sqrt, exp, log, abs, hypot, atan2, asinh, log1p, expm1, min, max } = Math;
+  const A_BIG = 1000, A_CRUNCH = 0.05;
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const comb = (p, a, q, b) => [p * a[0] + q * b[0], p * a[1] + q * b[1], p * a[2] + q * b[2]];
+  const len = a => hypot(a[0], a[1], a[2]);
+  const angle = (a, b) => atan2(len(cross(a, b)), dot(a, b));
+  // unit tangent at a pointing along the short great circle toward b (null if undefined)
+  function toward(a, b) { const v = comb(1, b, -dot(a, b), a), L = len(v); return L < 1e-12 ? null : [v[0] / L, v[1] / L, v[2] / L]; }
+
+  // ---- expansion laws (spec section 4) ----
+  function expansion(law, H0, kappa) {
+    const c = 2 * PI * kappa, h = H0 / c;            // h = H0 R0 / c
+    if (law === 'recollapsing') {
+      const psi0 = 2 * atan2(1, h), am = 1 + h * h, k = am / (2 * c), g0 = psi0 - sin(psi0);
+      const a = e => am / 2 * (1 - cos(psi0 + e)), tOf = e => k * (psi0 + e - sin(psi0 + e) - g0);
+      const psiEnd = 2 * PI - Math.acos(1 - 2 * A_CRUNCH / am), etaEnd = psiEnd - psi0;
+      const etaOf = t => {                           // safeguarded Newton on the cycloid
+        let lo = 0, hi = 2 * PI - psi0, e = hi * min(1, max(0, t / tOf(hi)));
+        for (let n = 0; n < 80; n++) {
+          const f = tOf(e) - t; if (f > 0) hi = e; else lo = e;
+          const d = k * (1 - cos(psi0 + e)); let x = e - f / d; if (!(x > lo && x < hi)) x = (lo + hi) / 2;
+          if (abs(x - e) < 1e-15) return x; e = x;
+        }
+        return e;
+      };
+      return { law, H0, c, h, a, tOf, etaOf, psi0, aMax: am, etaEnd, tEnd: tOf(etaEnd), etaSup: 2 * PI - psi0, etaHorizon: 2 * PI - psi0,
+        tTurn: tOf(PI - psi0), tCrunch: tOf(2 * PI - psi0), adot: e => c / Math.tan((psi0 + e) / 2) };
+    }
+    if (H0 === 0) return { law, H0, c, h, a: () => 1, tOf: e => e / c, etaOf: t => c * t, etaEnd: Infinity, tEnd: Infinity, etaSup: Infinity, etaHorizon: Infinity, adot: () => 0 };
+    if (law === 'coasting') {
+      const etaEnd = log(A_BIG) / h;
+      return { law, H0, c, h, a: e => exp(h * e), tOf: e => expm1(h * e) / H0, etaOf: t => log1p(H0 * t) / h, etaEnd, tEnd: (A_BIG - 1) / H0, etaSup: Infinity, etaHorizon: Infinity, adot: () => H0 };
+    }
+    if (law === 'decelerating') {
+      const etaEnd = 2 * (sqrt(A_BIG) - 1) / h;
+      return { law, H0, c, h, a: e => (1 + h * e / 2) ** 2, tOf: e => ((1 + h * e / 2) ** 3 - 1) / (1.5 * H0), etaOf: t => 2 / h * expm1(log1p(1.5 * H0 * t) / 3),
+        etaEnd, tEnd: (A_BIG ** 1.5 - 1) / (1.5 * H0), etaSup: Infinity, etaHorizon: Infinity, adot: e => H0 / (1 + h * e / 2) };
+    }
+    return { law, H0, c, h, a: e => 1 / max(0, 1 - h * e), tOf: e => -log1p(-h * e) / H0, etaOf: t => -expm1(-H0 * t) / h,
+      etaEnd: (1 - 1 / A_BIG) / h, tEnd: log(A_BIG) / H0, etaSup: 1 / h, etaHorizon: 1 / h, adot: e => H0 / (1 - h * e) };
+  }
+
+  // ---- how far a galaxy has moved along its great circle: s(eta) = integral of beta d eta ----
+  // Closed forms where they exist; otherwise a fine table (3-point Gauss per cell, cubic Hermite between).
+  function tabulate(f, xEnd, n = 1536) {
+    const dx = xEnd / n, S = new Float64Array(n + 1), D = new Float64Array(n + 1), g = sqrt(0.6) / 2;
+    for (let i = 0; i <= n; i++) { D[i] = f(i * dx); if (i) S[i] = S[i - 1] + dx * (5 * f((i - 0.5 - g) * dx) + 8 * f((i - 0.5) * dx) + 5 * f((i - 0.5 + g) * dx)) / 18; }
+    return x => { const i = min(n - 1, max(0, Math.floor(x / dx))), u = x / dx - i, v = 1 - u;
+      return S[i] * v * v * (1 + 2 * u) + S[i + 1] * u * u * (3 - 2 * u) + dx * u * v * (D[i] * v - D[i + 1] * u); };
+  }
+  function travel(X, beta0, drag) {
+    if (beta0 === 0) return { s: () => 0, beta: () => 0 };
+    if (!drag || X.H0 === 0) return { s: e => beta0 * e, beta: () => beta0 };
+    const p = beta0 / sqrt(1 - beta0 * beta0), beta = e => { const q = p / X.a(e); return q === Infinity ? 1 : q / sqrt(1 + q * q); }, h = X.h;
+    if (X.law === 'coasting') { const y0 = asinh(p); return { beta, s: e => (y0 - asinh(p / X.a(e))) / h }; }
+    if (X.law === 'accelerating') { const g0 = sqrt(1 + p * p); return { beta, s: e => { const u = 1 / X.a(e); return p * (1 - u * u) / (g0 + sqrt(1 + p * p * u * u)) / h; } }; }
+    if (X.law === 'decelerating') {
+      const T = tabulate(x => { const v = exp(x); return 2 * p / h * v / sqrt(v ** 4 + p * p); }, log(1 + h * X.etaEnd / 2) + 1e-9);
+      return { beta, s: e => T(log1p(h * e / 2)) };
+    }
+    return { beta, s: tabulate(e => p / sqrt(X.a(e) ** 2 + p * p), X.etaSup) };
+  }
+
+  // ---- the model: six galaxies, each position and velocity from state(i, eta) ----
+  const DEG = PI / 180;
+  function model(P) {
+    const X = expansion(P.law, P.law === 'recollapsing' ? max(0.05, P.H0) : P.H0, P.kappa);
+    const G = P.arr.map((g, i) => {
+      const th = i ? min(3, max(0, g.dist * P.theta0)) : 0, ph = (i ? g.bearing : 0) * DEG, del = (i ? g.heading : 0) * DEG;
+      const b0 = i ? min(0.98, max(0, g.speed * P.beta0)) : 0;
+      const x0 = [sin(th) * cos(ph), sin(th) * sin(ph), cos(th)], eT = [cos(th) * cos(ph), cos(th) * sin(ph), -sin(th)], eP = [-sin(ph), cos(ph), 0];
+      const u0 = comb(cos(del), eT, sin(del), eP), n = cross(x0, u0);
+      return { i, name: i ? 'G' + i : 'C', theta: th, beta0: b0, mass: g.mass, x0, u0, n, eT, mv: travel(X, b0, P.drag) };
+    });
+    // reference direction for bearings, fixed relative to the path tangent (= parallel transport)
+    G.forEach((g, i) => {
+      const r = i ? comb(-1, g.eT, 0, g.eT) : (() => { const f = P.arr[1].bearing * DEG; return [cos(f), sin(f), 0]; })();
+      g.refA = dot(r, g.u0); g.refB = dot(r, g.n);
+    });
+    return { P, X, G };
+  }
+  // The only place motion enters. Version 2 can swap this for a stored trajectory.
+  function state(M, i, eta) {
+    const g = M.G[i], s = g.mv.s(eta), cs = cos(s), sn = sin(s);
+    return { x: comb(cs, g.x0, sn, g.u0), u: comb(-sn, g.x0, cs, g.u0), n: g.n, beta: g.mv.beta(eta) };
+  }
+
+  // ---- velocity now (spec section 7), in units of c ----
+  function velocityNow(M, o, s, eta) {
+    const O = state(M, o, eta), S = state(M, s, eta), th = angle(O.x, S.x), X = M.X, vExp = X.adot(eta) * th / X.c;
+    const dS = toward(S.x, O.x), dO = toward(O.x, S.x);
+    const vPec = dS && dO ? -S.beta * dot(S.u, dS) - O.beta * dot(O.u, dO) : len(comb(S.beta, S.u, -O.beta, O.u));
+    return { theta: th, D: X.a(eta) * th, vExp, vPec, v: vExp + vPec };
+  }
+
+  // root of a function falling from f(lo) >= 0 to f(hi) <= 0 (Illinois false position, bisection as a guard)
+  function solve(f, lo, hi, flo, fhi) {
+    if (flo <= 0) return lo; if (fhi >= 0) return hi;
+    let side = 0;
+    for (let n = 0; n < 120 && hi - lo > 1e-14 * (1 + hi); n++) {
+      let m = n % 12 === 11 ? (lo + hi) / 2 : (lo * fhi - hi * flo) / (fhi - flo);
+      if (!(m > lo && m < hi)) m = (lo + hi) / 2;
+      const v = f(m); if (abs(v) < 1e-15) return m;
+      if (v > 0) { lo = m; flo = v; if (side === 1) fhi /= 2; side = 1; } else { hi = m; fhi = v; if (side === -1) flo /= 2; side = -1; }
+    }
+    return (lo + hi) / 2;
+  }
+
+  // ---- what observer o sees of source s at eta (spec sections 8 and 10) ----
+  function observe(M, o, s, eta) {
+    const O = state(M, o, eta), X = M.X, f = e => eta - e - angle(state(M, s, e).x, O.x), f0 = f(0);
+    if (f0 < 0) return { seen: false };
+    const fEnd = f(eta);
+    if (fEnd > -1e-12) return { seen: true, z: NaN, etaE: eta, tE: X.tOf(eta) };       // same place: no light path
+    const e = solve(f, 0, eta, f0, fEnd), S = state(M, s, e), kS = toward(S.x, O.x), back = toward(O.x, S.x);
+    if (!kS || !back) return { seen: true, z: NaN, etaE: e, tE: X.tOf(e) };
+    const aE = X.a(e), aO = X.a(eta), E = aO / aE, gS = 1 / sqrt(1 - S.beta ** 2), gO = 1 / sqrt(1 - O.beta ** 2);
+    const Ds = gS * (1 - S.beta * dot(S.u, kS)), Do = 1 / (gO * (1 + O.beta * dot(O.u, back)));
+    // aberration: sources crowd toward the observer's direction of travel
+    const ca = dot(back, O.u), sa = dot(back, O.n), q = 1 + O.beta * ca, A = (ca + O.beta) / q, B = sa * sqrt(1 - O.beta ** 2) / q;
+    const g = M.G[o], bearing = (atan2(g.refA * B - g.refB * A, g.refA * A + g.refB * B) / DEG + 360) % 360;
+    const th = eta - e, onePlus = E * Ds * Do;
+    return { seen: true, z: onePlus - 1, E, Ds, Do, lnE: log(E), lnD: log(Ds * Do), etaE: e, tE: X.tOf(e), theta: th, bearing,
+      dThen: aE * angle(S.x, state(M, o, e).x),
+      flux: g && M.G[s].mass / (2 * PI * aO * max(0.02, sin(th)) * E * E * Ds ** 3 * Do * Do), xE: S.x, xO: O.x };
+  }
+
+  // first light: the edge reaches the source's starting position (section 9). Infinity = never.
+  function firstLight(M, o, s) {
+    const x0 = M.G[s].x0, f = e => angle(x0, state(M, o, e).x) - e, X = M.X;
+    if (f(0) <= 1e-12) return { eta: 0, t: 0 };
+    let hi = min(X.etaSup, 4 * PI / max(1e-3, 1 - M.G[o].beta0)); if (hi === X.etaSup) hi *= 1 - 1e-12;
+    if (f(hi) > 0) return { eta: Infinity, t: Infinity };
+    const e = solve(f, 0, hi, f(0), f(hi)); return { eta: e, t: X.tOf(e) };
+  }
+
+  // ---- arrangements ----
+  const row = (bearing, dist, speed, heading, mass) => ({ bearing, dist, speed, heading, mass });
+  const arrangements = {
+    default: () => [row(0, 0, 0, 0, 2), row(0, 1, 1, 20, 1), row(62, 1.35, 0.8, -35, 2.5), row(151, 0.8, 1.2, 50, 0.6), row(214, 1.2, 1.1, -15, 1.6), row(297, 1.6, 0.7, 30, 0.3)],
+    pentagon: () => [row(0, 0, 0, 0, 1), ...[0, 1, 2, 3, 4].map(k => row(72 * k, 1, 1, 0, 1))],
+    random(seed) {                                    // mulberry32
+      let a = seed >>> 0; const r = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+      const q = (v, d) => +v.toFixed(d), m = () => q(0.3 * 10 ** r(), 1);
+      return [row(0, 0, 0, 0, m()), ...[0, 1, 2, 3, 4].map(k => row(Math.round((72 * k + (r() - 0.5) * 56 + 360) % 360), q(0.6 + 1.1 * r(), 2), q(0.4 + 1.1 * r(), 2), Math.round((r() - 0.5) * 120), m()))];
+    },
+  };
+
+  // ---- acceptance tests (spec section 12), shown with ?test=1 ----
+  function runTests() {
+    const out = [], TOL = 1e-4;
+    const chk = (name, got, want, tol = TOL) => out.push({ name, got, want, ok: want === null || typeof want === 'string' ? got === want : abs(got - want) <= tol });
+    const mk = (arr, law, H0, theta0, beta0, drag = true) => model({ kappa: 0.1, law, H0, theta0, beta0, drag, arr });
+    const zAt = (M, o, s, t) => { const r = observe(M, o, s, M.X.etaOf(t)); return r.seen ? r.z : 'no light yet'; };
+    const pent = arrangements.pentagon(), def = arrangements.default(), ID = { C: 0, G1: 1, G2: 2, G3: 3, G4: 4, G5: 5 };
+    const rows = [
+      ['coasting', 0, .25, .3, 3, 'C', 'G1', 0.36277], ['decelerating', 0, .25, .3, 3, 'C', 'G1', 0.36277], ['accelerating', 0, .25, .3, 3, 'C', 'G1', 0.36277],
+      ...[1, 3, 6].map(t => ['coasting', 1, 0, .5, t, 'C', 'G1', 0.73205]), ...[1, 3, 6].map(t => ['coasting', 1, .25, .3, t, 'C', 'G1', 1.02872]),
+      ['coasting', 1, .25, .3, 3, 'G2', 'G1', 1.26633], ['decelerating', 1, .25, .3, 3, 'C', 'G1', 0.67100], ['decelerating', 1, .25, .3, 3, 'G1', 'C', 0.67886],
+      ['accelerating', 1, .25, .3, 1, 'C', 'G1', 1.86015], ['accelerating', 1, .25, .3, 1, 'G2', 'G1', 2.17823],
+      ['accelerating', 1, .5, 0, 1, 'C', 'G1', 'no light yet'], ['accelerating', 1, .5, 0, 3, 'C', 'G1', 15.98356],
+      ['recollapsing', .5, .25, .3, 2, 'C', 'G1', 0.40984], ['recollapsing', .5, .25, .3, 2, 'G1', 'G3', 1.10542], ['recollapsing', .5, .25, .3, 5.7, 'C', 'G1', -0.08017],
+      ['recollapsing', .5, .25, .3, 5.7, 'G1', 'G2', -0.08847], ['recollapsing', .5, .25, .3, 5.7, 'G1', 'G3', 0.08113]];
+    for (const [law, H, th, b, t, o, s, z] of rows) chk(`Pentagon, ${law}, H0=${H}, θ0=${th}, β0=${b}, t=${t}: z ${o} ← ${s}`, zAt(mk(pent, law, H, th, b), ID[o], ID[s], t), z);
+    const A = mk(pent, 'accelerating', 1, .25, .3), v = velocityNow(A, 0, 1, A.X.etaOf(1));
+    chk('Accelerating, t=1, C ← G1: D', v.D, 0.9056); chk('… v_exp / c', v.vExp, 1.4413); chk('… v_pec / c', v.vPec, 0.1149);
+    for (const t of [1, 3, 6]) chk(`Coasting exact formula exp(θ0 H0/c)·Doppler, t=${t}`, zAt(mk(pent, 'coasting', 1, .25, .3), 0, 1, t), exp(.25 / (.2 * PI)) * sqrt(1.3 / .7) - 1, 1e-9);
+    const R = mk(pent, 'recollapsing', .5, .25, .3).X;
+    chk('Recollapsing: a_max', R.aMax, 1.63326, 1e-5); chk('Recollapsing: turnaround t', R.tTurn, 3.01373, 1e-5); chk('Recollapsing: crunch t', R.tCrunch, 7.09688, 1e-5);
+    for (const [law, w] of [['accelerating', [1.77997, 2.12028, 1.70025, 4.36893]], ['decelerating', [0.52419, 0.62603, 0.52814, 1.57889]]]) {
+      const M = mk(def, law, .5, .25, .3); [[0, 1], [0, 4], [1, 0], [1, 4]].forEach(([o, s], i) => chk(`Default, ${law}, t=3: z ${M.G[o].name} ← ${M.G[s].name}`, zAt(M, o, s, 3), w[i]));
+    }
+    for (const [law, t] of [['coasting', 4.5983], ['decelerating', 4.0956], ['recollapsing', 3.4176], ['accelerating', Infinity]])
+      for (const [what, sp, hd] of [['at rest', 0, 0], ['straight at C, 0.9c', 3, 180], ['straight away, 0.9c', 3, 0]]) {
+        const arr = arrangements.default(); arr[5] = row(297, 6, sp, hd, 1); const f = firstLight(mk(arr, law, .5, .25, .3), 0, 5).t;
+        if (t === Infinity) chk(`First light from 1.5 rad, ${law}, ${what}`, f === Infinity ? 'never' : f, 'never'); else chk(`First light from 1.5 rad, ${law}, ${what}`, f, t);
+      }
+    let worst = 0, dMax = 0, nan = 0, n = 0;
+    for (const law of ['coasting', 'decelerating', 'accelerating', 'recollapsing']) for (const t of [0.5, 2, 5]) {
+      const M = mk(def, law, .5, .25, 0), Z = mk(def, law, .5, 0, 0);
+      for (let o = 0; o < 6; o++) for (let s = 0; s < 6; s++) if (o !== s) {
+        const r = observe(M, o, s, M.X.etaOf(t)), e = M.X.etaOf(t); if (r.seen) worst = max(worst, abs(r.lnD)); worst = max(worst, abs(velocityNow(M, o, s, e).vPec));
+        dMax = max(dMax, velocityNow(Z, o, s, Z.X.etaOf(t)).D); n++; if (Number.isNaN(observe(Z, o, s, Z.X.etaOf(t)).z)) nan++;
+      }
+    }
+    chk('β0 = 0: largest motion part', worst, 0, 0); chk('θ0 = 0, β0 = 0: largest D', dMax, 0, 1e-15); chk('θ0 = 0, β0 = 0: z shown as n/a', nan === n ? 'n/a' : `${nan}/${n}`, 'n/a');
+    return out;
+  }
+  return { expansion, model, state, velocityNow, observe, firstLight, solve, angle, toward, dot, cross, comb, arrangements, runTests, DEG };
+})();
+</script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id), { PI, min, max, abs, sin, cos, sqrt, log, exp, hypot, floor, round } = Math;
+  const clamp = (v, a, b) => min(b, max(a, v));
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const { dot, comb, cross, state, observe, velocityNow } = Phys;
+  const num = (v, d = 2) => !isFinite(v) ? 'n/a' : (abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(abs(v) >= 1000 ? 0 : abs(v) >= 100 ? min(d, 1) : d).replace('-', '−');
+  const fz = z => isFinite(z) ? (z > 0 && z.toFixed(3) !== '0.000' ? '+' : '') + num(z, abs(z) < 0.1 ? 3 : 2) : 'n/a';
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- state ----------
+  const P = { kappa: 0.1, beta0: 0.3, H0: 0.5, theta0: 0.25, law: 'accelerating', drag: true, arr: Phys.arrangements.default() };
+  let M, t = 0, playing = false, speed = 1, tView = 8, outer = 1, sel = { o: 0, s: 1 }, trueSize = true, edgeSel = 'C', seed = 1, pauseWhy = '', now = null, tracks = null, probe = null;
+  const RED = Math.log(6), BLUE = Math.log(2);
+  let V = [[0, -1, 0], [1, 0, 0], [0, 0, 1]];           // screen right, up, out. Bearing 0 deg points up, as on the dials.
+  const other = o => o === 0 ? 'C' : 'O';
+
+  // ---------- colours ----------
+  let tok = {}, rgb = {};
+  function readTokens() {
+    const cs = getComputedStyle(document.documentElement);
+    for (const k of ['bg', 'panel', 'raised', 'ink', 'muted', 'line', 'copper', 'red', 'blue', 'mid', 'obsC', 'obsO', 'exp', 'mot', 'globe1', 'globe2', 'grid', 'shade']) {
+      const v = tok[k] = cs.getPropertyValue('--' + k).trim(); rgb[k] = [1, 3, 5].map(i => parseInt(v.slice(i, i + 2), 16));
+    }
+  }
+  const mix = (a, b, u) => `rgb(${a.map((c, i) => round(c + (b[i] - c) * u)).join(',')})`;
+  function zCol(z) { if (!isFinite(z)) return tok.mid; const l = log(1 + z); return l >= 0 ? mix(rgb.mid, rgb.red, min(1, l / RED) ** 0.75) : mix(rgb.mid, rgb.blue, min(1, -l / BLUE) ** 0.6); }
+
+  // ---------- canvas helpers ----------
+  const sizes = new Map(), dprOf = () => min(2.5, window.devicePixelRatio || 1);
+  const ro = new ResizeObserver(es => { for (const e of es) sizes.set(e.target, [e.contentRect.width, e.contentRect.height]); dirtyStatic = true; request(); });
+  function fit(cv) {
+    const s = sizes.get(cv) || [cv.clientWidth, cv.clientHeight], d = dprOf(), W = round(s[0] * d), H = round(s[1] * d);
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const ctx = cv.getContext('2d'); ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, s[0], s[1]); return { ctx, w: s[0], h: s[1] };
+  }
+  function text(ctx, s, x, y, o = {}) {
+    ctx.font = `${o.wt || 500} ${o.size || 11.5}px ${o.mono ? '"JetBrains Mono", monospace' : 'Barlow, sans-serif'}`; ctx.textAlign = o.al || 'center'; ctx.textBaseline = o.base || 'middle';
+    if (o.halo) { ctx.strokeStyle = o.halo; ctx.lineWidth = 3.5; ctx.lineJoin = 'round'; ctx.strokeText(s, x, y); }
+    ctx.fillStyle = o.c || tok.muted; ctx.fillText(s, x, y);
+  }
+  function path(ctx, pts, c, w, dash) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.setLineDash(dash || []); ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); ctx.setLineDash([]); }
+  function circle(ctx, x, y, r, fill, stroke, w = 1.5, dash) { ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * PI); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w; ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]); } }
+  function marker(ctx, o, x, y, r, ring) { // circle = C, triangle = outer observer
+    ctx.beginPath(); if (o === 0) ctx.arc(x, y, r, 0, 2 * PI); else { ctx.moveTo(x, y - r * 1.25); ctx.lineTo(x + r * 1.15, y + r * 0.85); ctx.lineTo(x - r * 1.15, y + r * 0.85); ctx.closePath(); }
+    ctx.lineJoin = 'round'; ctx.strokeStyle = ring || tok.panel; ctx.lineWidth = ring ? 5 : 4; ctx.stroke(); ctx.fillStyle = tok['obs' + other(o)]; ctx.fill();
+  }
+  function ticks(a, b, n) { const raw = (b - a) / n, p = 10 ** floor(Math.log10(raw)), m = raw / p, st = p * (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10), out = []; for (let v = Math.ceil(a / st - 1e-9) * st; v <= b + st * 1e-9; v += st) out.push(+v.toPrecision(10)); return out; }
+  const niceTop = v => { if (!(v > 0)) return 1; const p = 10 ** floor(Math.log10(v)); for (const m of [1, 1.5, 2, 3, 4, 5, 6, 8, 10]) if (m * p >= v) return m * p; return 10 * p; };
+  const tick = v => abs(v) >= 1000 ? v.toLocaleString('en-US').replace('-', '−') : String(+v.toPrecision(4)).replace('-', '−');
+
+  // ---------- model and pre-computed histories ----------
+  const NAMES = ['C', 'G1', 'G2', 'G3', 'G4', 'G5'], sources = o => [0, 1, 2, 3, 4, 5].filter(s => s !== o);
+  let dirtyModel = true, dirtyTracks = true, dirtyStatic = true, first = {};
+  function defaultView() { const X = M.X; return X.tCrunch || min(X.tEnd, 8); }
+  function rebuild() {
+    M = Phys.model(P); first = {};
+    for (const o of [0, 1, 2, 3, 4, 5]) first[o] = NAMES.map((_, s) => s === o ? null : Phys.firstLight(M, o, s));
+    t = min(t, M.X.tEnd); tView = max(defaultView(), M.X.tCrunch ? 0 : min(M.X.tEnd, t)); dirtyTracks = true; placeMarks();
+  }
+  function buildTracks() {
+    const N = 460, tMax = min(tView, M.X.tEnd), all = []; tracks = {};
+    for (const o of [0, outer]) tracks[o] = sources(o).map(s => {
+      const t0 = first[o][s].t, pts = []; if (t0 < tMax) for (let i = 0; i <= N; i++) {
+        const tt = t0 + (tMax - t0) * (i / N) ** 1.3, r = observe(M, o, s, i ? M.X.etaOf(tt) : first[o][s].eta); if (!r.seen || !isFinite(r.z)) continue;
+        const p = { t: tt, z: r.z, b: r.bearing, lf: Math.log10(r.flux), tE: r.tE }; pts.push(p); all.push(p.lf);
+      }
+      return { o, s, pts };
+    });
+    all.sort((a, b) => a - b); tracks.top = all.length ? all[floor(all.length * 0.97)] : 0;
+  }
+  function compute() {
+    const eta = M.X.etaOf(t); now = { eta, a: M.X.a(eta), adot: M.X.adot(eta), pos: NAMES.map((_, i) => state(M, i, eta)), obs: {}, vel: {} };
+    for (const o of [0, outer]) { now.obs[o] = NAMES.map((_, s) => s === o ? null : observe(M, o, s, eta)); now.vel[o] = NAMES.map((_, s) => s === o ? null : velocityNow(M, o, s, eta)); }
+  }
+  const edgeO = () => edgeSel === 'C' ? 0 : outer;
+
+  // ---------- sphere ----------
+  const cvS = $('sphere'); let shade = document.createElement('canvas'), SR = 150; shade.width = shade.height = SR; let hits = [], globe = 200;
+  const proj = p => [dot(V[0], p), dot(V[1], p), dot(V[2], p)];
+  const GRID = (() => { const out = []; for (let la = -75; la <= 75; la += 15) { const r = cos(la * PI / 180), z = sin(la * PI / 180), l = []; for (let i = 0; i <= 60; i++) l.push([r * cos(i * PI / 30), r * sin(i * PI / 30), z]); out.push(l); }
+    for (let lo = 0; lo < 180; lo += 15) { const l = []; for (let i = 0; i <= 60; i++) { const a = i * PI / 30; l.push([sin(a) * cos(lo * PI / 180), sin(a) * sin(lo * PI / 180), cos(a)]); } out.push(l); } return out; })();
+  function draw3(ctx, S, lines, c, w, aF, aB, dash) {
+    for (const front of [false, true]) { const al = front ? aF : aB; if (!al) continue; ctx.beginPath();
+      for (const l of lines) { let pen = false, q0 = null; for (const p of l) { const q = proj(p), on = (q[2] >= 0) === front; if (on) { if (!pen) { if (q0) { const u = q0[2] / (q0[2] - q[2]); ctx.moveTo(S.x + S.r * (q0[0] + u * (q[0] - q0[0])), S.y - S.r * (q0[1] + u * (q[1] - q0[1]))); ctx.lineTo(S.x + S.r * q[0], S.y - S.r * q[1]); } else ctx.moveTo(S.x + S.r * q[0], S.y - S.r * q[1]); } else ctx.lineTo(S.x + S.r * q[0], S.y - S.r * q[1]); } else if (pen) { const u = q0[2] / (q0[2] - q[2]); ctx.lineTo(S.x + S.r * (q0[0] + u * (q[0] - q0[0])), S.y - S.r * (q0[1] + u * (q[1] - q0[1]))); } pen = on; q0 = q; } }
+      ctx.globalAlpha = al; ctx.strokeStyle = c; ctx.lineWidth = w; ctx.setLineDash(dash || []); ctx.stroke(); }
+    ctx.setLineDash([]); ctx.globalAlpha = 1;
+  }
+  function cap(ctr, ang, n = 120) { const e1 = (() => { const a = abs(ctr[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0], v = cross(ctr, a), L = hypot(...v); return v.map(x => x / L); })(), e2 = cross(ctr, e1), out = [], ca = cos(ang), sa = sin(ang);
+    for (let i = 0; i <= n; i++) { const f = 2 * PI * i / n; out.push(comb(1, comb(ca, ctr, sa * cos(f), e1), sa * sin(f), e2)); } return out; }
+  function arc(a, b, n = 60) { const th = Phys.angle(a, b), d = Phys.toward(a, b); if (!d) return [a, b]; const out = []; for (let i = 0; i <= n; i++) { const u = th * i / n; out.push(comb(cos(u), a, sin(u), d)); } return out; }
+  function paintShade(ctr, ang, S) {
+    const c = shade.getContext('2d'), im = c.createImageData(SR, SR), k = cos(ang), g = proj(ctr), D = im.data, [r, gg, b] = rgb.shade, al = 0.3 * rgb.panel[0] < 40 ? 150 : 105, soft = max(0.004, 1.5 * sin(ang) / S.r);
+    for (let j = 0, q = 0; j < SR; j++) for (let i = 0; i < SR; i++, q += 4) {
+      const x = (i + 0.5) / SR * 2 - 1, y = 1 - (j + 0.5) / SR * 2, r2 = min(1, x * x + y * y), v = x * g[0] + y * g[1] + sqrt(1 - r2) * g[2];
+      D[q] = r; D[q + 1] = gg; D[q + 2] = b; D[q + 3] = al * clamp((k - v) / soft + 0.5, 0, 1);
+    }
+    c.putImageData(im, 0, 0);
+  }
+  const dotR = i => max(5, 5.6 * sqrt(M.G[i].mass));
+  function niceLen(px) { const raw = 90 / px, p = 10 ** floor(Math.log10(raw)); return (raw / p >= 5 ? 5 : raw / p >= 2 ? 2 : 1) * p; }
+  function drawSphere(clock) {
+    const { ctx, w, h } = fit(cvS); if (w < 10) return;
+    const rMax = min(w, h) / 2 - 16, r = trueSize ? max(4, ((0.42 * rMax * now.a) ** -4 + rMax ** -4) ** -0.25) : rMax, S = { x: w / 2, y: h / 2, r }, eO = edgeO(), O = now.pos[eO].x; globe = r; hits = [];
+    const gr = ctx.createRadialGradient(S.x - r * 0.35, S.y - r * 0.4, r * 0.1, S.x, S.y, r); gr.addColorStop(0, tok.globe1); gr.addColorStop(1, tok.globe2);
+    circle(ctx, S.x, S.y, r, gr, tok.grid, 1);
+    draw3(ctx, S, GRID, tok.grid, 0.8, 0.42, 0.13);
+    // edge of the observable universe, and everything beyond it
+    if (now.eta < PI) {
+      paintShade(O, now.eta, S); ctx.save(); ctx.beginPath(); ctx.arc(S.x, S.y, r, 0, 2 * PI); ctx.clip(); ctx.imageSmoothingEnabled = true; ctx.drawImage(shade, S.x - r, S.y - r, 2 * r, 2 * r); ctx.restore();
+      draw3(ctx, S, [cap(O, now.eta)], tok.ink, 2.2, 1, 0.25);
+    } else text(ctx, `Whole universe visible to ${NAMES[eO]}`, 10, 14, { al: 'left', size: 13, c: tok.ink });
+    if ($('lnHub').checked && now.adot !== 0) { const a = M.X.c / abs(now.adot); if (a < PI) draw3(ctx, S, [cap(O, a)], tok.copper, 2, 1, 0.3, [8, 5]); }
+    if ($('lnEH').checked && isFinite(M.X.etaHorizon)) { const a = M.X.etaHorizon - now.eta; if (a < PI && a > 0) draw3(ctx, S, [cap(O, a)], tok.copper, 2, 1, 0.3, [2, 4]); }
+    // starting positions, flashing at first light
+    for (const s of sources(eO)) { const q = proj(M.G[s].x0), x = S.x + r * q[0], y = S.y - r * q[1], fl = (t - first[eO][s].t) / 0.5; ctx.globalAlpha = q[2] >= 0 ? 0.85 : 0.25; circle(ctx, x, y, 4, null, tok.ink, 1.2); if (fl >= 0 && fl < 1 && t > 0) { ctx.globalAlpha *= 1 - fl; circle(ctx, x, y, 4 + 26 * fl, null, tok.copper, 3); } ctx.globalAlpha = 1; }
+    // selected pair: separation now, the light's path, and where the source was
+    const ob = now.obs[sel.o][sel.s], A = now.pos[sel.o].x, B = now.pos[sel.s].x;
+    draw3(ctx, S, [arc(A, B)], tok.ink, 1.4, 0.7, 0.2, [5, 4]);
+    if (ob.seen && isFinite(ob.z)) {
+      const pth = arc(ob.xE, ob.xO, 90), scr = pth.map(p => { const q = proj(p); return [S.x + r * q[0], S.y - r * q[1], q[2]]; }), L = [0]; for (let i = 1; i < scr.length; i++) L.push(L[i - 1] + hypot(scr[i][0] - scr[i - 1][0], scr[i][1] - scr[i - 1][1]));
+      const tot = L[L.length - 1], zAt = u => u > 0.985 ? ob.z : ob.Ds * M.X.a(ob.etaE + u * ob.theta) / M.X.a(ob.etaE) - 1;
+      ctx.lineCap = 'round';
+      for (let i = 1; i < scr.length; i++) { ctx.globalAlpha = scr[i][2] >= 0 ? 0.75 : 0.25; path(ctx, [scr[i - 1], scr[i]], zCol(zAt(i / (scr.length - 1))), 2.5); }
+      if (tot > 14) {
+        const at = d => { let i = 1; while (i < L.length - 1 && L[i] < d) i++; const u = (d - L[i - 1]) / (L[i] - L[i - 1] || 1), a = scr[i - 1], b = scr[i], dx = b[0] - a[0], dy = b[1] - a[1], q = hypot(dx, dy) || 1; return [a[0] + u * dx, a[1] + u * dy, -dy / q, dx / q, a[2]]; };
+        const u = reduced ? 0.6 : (clock / 2600) % 1, z = zAt(u), lam = clamp(7 * (1 + z), 3, 60), half = 1.5 * lam, wave = [];
+        for (let d = -half; d <= half; d += max(0.5, lam / 16)) { const D = u * tot + d; if (D < 0 || D > tot) continue; const p = at(D), am = 6 * cos(d / half * PI / 2) * sin(2 * PI * d / lam); wave.push([p[0] + p[2] * am, p[1] + p[3] * am]); }
+        if (wave.length > 2) { ctx.globalAlpha = at(u * tot)[4] >= 0 ? 1 : 0.4; path(ctx, wave, tok.panel, 5); path(ctx, wave, zCol(z), 2.4); }
+      }
+      ctx.lineCap = 'butt'; ctx.globalAlpha = 1;
+      const g = scr[0]; ctx.globalAlpha = g[2] >= 0 ? 0.9 : 0.35; circle(ctx, g[0], g[1], dotR(sel.s), null, zCol(ob.z), 1.8, [3, 3]); if (tot > 60) { const e = scr[scr.length - 1], lf = e[0] > g[0] + 4; text(ctx, `${NAMES[sel.s]} when light left`, g[0] + (lf ? -1 : 1) * (dotR(sel.s) + 6), g[1], { al: lf ? 'right' : 'left', halo: tok.globe2 }); }; ctx.globalAlpha = 1;
+    }
+    // galaxies, far side first
+    const ord = NAMES.map((_, i) => [i, proj(now.pos[i].x)]).sort((a, b) => a[1][2] - b[1][2]), cq = proj(now.pos[0].x);
+    for (const [i, q] of ord) {
+      const x = S.x + r * q[0], y = S.y - r * q[1], R = dotR(i), seen = i === eO || now.obs[eO][i].seen; ctx.globalAlpha = q[2] >= 0 ? 1 : 0.35; hits.push([x, y, i, q[2]]);
+      if (i === sel.s || i === sel.o) circle(ctx, x, y, R + 4, null, tok.copper, 2);
+      if (i === eO) { circle(ctx, x, y, R, tok.ink, tok.panel, 1.5); circle(ctx, x, y, R * 0.4, tok.panel); } else if (seen) circle(ctx, x, y, R, zCol(now.obs[eO][i].z), tok.panel, 1.5); else circle(ctx, x, y, R, tok.globe1, tok.ink, 1.5, [2.5, 2.5]);
+      let dx = x - (S.x + r * cq[0]), dy = y - (S.y - r * cq[1]); const L = hypot(dx, dy); if (i === 0 || L < 3) { dx = 0; dy = i === 0 ? 1 : -1; } else { dx /= L; dy /= L; }
+      const lx = x + dx * (R + 9), ly = y + dy * (R + 11), al = dx > 0.35 ? 'left' : dx < -0.35 ? 'right' : 'center'; if (L > 16 || i === 0) {
+        text(ctx, NAMES[i], lx, ly, { al, size: 14, wt: 600, c: tok.ink, halo: tok.globe2 });
+        if (!seen) text(ctx, 'not yet seen', lx, ly + 13, { al, size: 11, halo: tok.globe2 });
+      }
+      ctx.globalAlpha = 1;
+    }
+    // scale bar
+    if (trueSize) { const k = r / now.a, l = niceLen(k), px = l * k; path(ctx, [[12, h - 18], [12, h - 12], [12 + px, h - 12], [12 + px, h - 18]], tok.muted, 1.5); text(ctx, `${tick(l)} R₀`, 12 + px / 2, h - 25, { size: 12 }); }
+    else text(ctx, 'Growth hidden: only motion across the grid shows', 12, h - 12, { al: 'left', size: 12 });
+  }
+
+  // ---------- sky dial ----------
+  function drawDial(cv, o) {
+    const { ctx, w, h } = fit(cv); if (w < 10) return; const cx = w / 2, cy = h / 2, R = min(w, h) / 2 - 26, obs = now.obs[o], seen = sources(o).filter(s => obs[s].seen && isFinite(obs[s].z));
+    const top = niceTop(max(1e-6, ...seen.map(s => obs[s].dThen)) * 1.05);
+    for (const f of [0.5, 1]) circle(ctx, cx, cy, R * f, null, tok.line, 1);
+    path(ctx, [[cx - R, cy], [cx + R, cy]], tok.line, 1); path(ctx, [[cx, cy - R], [cx, cy + R]], tok.line, 1);
+    text(ctx, '0°', cx, cy - R - 9); text(ctx, '90°', cx - R - 13, cy); text(ctx, '180°', cx, cy + R + 10); text(ctx, '270°', cx + R + 14, cy);
+    if (!seen.length) { text(ctx, t === 0 ? 'No light has arrived yet' : 'Nothing to see yet', cx, cy + 26, { size: 13, c: tok.ink, halo: tok.panel }); }
+    else for (const f of [0.5, 1]) text(ctx, `${tick(top * f)} R₀`, cx + R * f * 0.707 + 2, cy + R * f * 0.707 + 5, { al: 'left', size: 10.5, halo: tok.panel });
+    const boxes = [], later = [];
+    for (const s of seen) {
+      const b = obs[s].bearing * PI / 180, q = R * obs[s].dThen / top, x = cx - q * sin(b), y = cy - q * cos(b), r = clamp(dotR(s) * 0.8, 4.5, 9);
+      if (sel.o === o && sel.s === s) { path(ctx, [[cx, cy], [x, y]], tok.copper, 1.2); circle(ctx, x, y, r + 3.5, null, tok.copper, 2); }
+      circle(ctx, x, y, r, zCol(obs[s].z), tok.panel, 1.5);
+      const lb = `${NAMES[s]} ${fz(obs[s].z)}`, left = x > w - 78 || (x < cx && x > 78), lw = 62; let ly = y, lx = left ? x - r - 5 : x + r + 5; const x0 = left ? lx - lw : lx;
+      for (let k = 0; k < 8 && boxes.some(B => abs(B[1] - ly) < 13 && x0 < B[0] + lw && x0 + lw > B[0]); k++) ly += (k % 2 ? 1 : -1) * 13 * (k + 1);
+      boxes.push([x0, ly]); later.push(() => text(ctx, lb, lx, ly, { al: left ? 'right' : 'left', size: 12, wt: 600, c: tok.ink, halo: tok.panel }));
+    }
+    marker(ctx, o, cx, cy, 6); later.forEach(f => f());
+  }
+
+  // ---------- sky history (waterfall) ----------
+  const FP = { l: 34, r: 8, t: 8, b: 32 }, fallCache = {};
+  const fallGeo = (w, h) => ({ X: b => FP.l + b / 360 * (w - FP.l - FP.r), Y: tt => FP.t + tt / tView * (h - FP.t - FP.b), w, h });
+  function drawFall(cv, o) {
+    const { ctx, w, h } = fit(cv); if (w < 10) return; const G = fallGeo(w, h), { X, Y } = G, key = other(o); let c = fallCache[key] || (fallCache[key] = document.createElement('canvas'));
+    if (dirtyStatic || c.width !== cv.width || c.height !== cv.height) {
+      c.width = cv.width; c.height = cv.height; const g = c.getContext('2d'), d = dprOf(); g.scale(d, d);
+      for (const b of [0, 90, 180, 270, 360]) { path(g, [[X(b), FP.t], [X(b), h - FP.b]], tok.line, 1); text(g, b + '°', X(b), h - FP.b + 10, { al: b === 0 ? 'left' : b === 360 ? 'right' : 'center' }); }
+      for (const v of ticks(0, tView, 5)) { path(g, [[FP.l, Y(v)], [w - FP.r, Y(v)]], tok.line, 1); text(g, tick(v), FP.l - 5, Y(v), { al: 'right' }); }
+      text(g, 'bearing', (FP.l + w - FP.r) / 2, h - 7); g.save(); g.translate(8, (FP.t + h - FP.b) / 2); g.rotate(-PI / 2); text(g, 'time (T)', 0, 0); g.restore();
+      if (M.X.tTurn) { path(g, [[FP.l, Y(M.X.tTurn)], [w - FP.r, Y(M.X.tTurn)]], tok.muted, 1); text(g, 'turnaround', w - FP.r - 3, Y(M.X.tTurn) - 6, { al: 'right', halo: tok.panel }); }
+      g.save(); g.beginPath(); g.rect(FP.l, FP.t, w - FP.l - FP.r, h - FP.t - FP.b); g.clip(); g.lineCap = 'round';
+      for (const T of tracks[o]) for (let i = 1; i < T.pts.length; i++) {
+        const p = T.pts[i - 1], q = T.pts[i]; g.globalAlpha = clamp(1 + (q.lf - tracks.top) / 4, 0.16, 1); const col = zCol(q.z), db = q.b - p.b;
+        if (abs(db) <= 180) path(g, [[X(p.b), Y(p.t)], [X(q.b), Y(q.t)]], col, 4); else { const k = db > 0 ? 360 : -360; path(g, [[X(p.b), Y(p.t)], [X(q.b - k), Y(q.t)]], col, 4); path(g, [[X(p.b + k), Y(p.t)], [X(q.b), Y(q.t)]], col, 4); }
+      }
+      g.restore(); g.globalAlpha = 1;
+      for (const T of tracks[o]) if (T.pts.length) { const p = T.pts[0], x = X(p.b); text(g, NAMES[T.s], x + (x > w - 40 ? -7 : 7), Y(p.t) + 6, { al: x > w - 40 ? 'right' : 'left', size: 12.5, wt: 600, c: tok.ink, halo: tok.panel }); }
+    }
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(c, 0, 0); ctx.restore();
+    const y = Y(t); path(ctx, [[FP.l, y], [w - FP.r, y]], tok.ink, 1.5); ctx.fillStyle = tok.ink; ctx.beginPath(); ctx.moveTo(FP.l, y); ctx.lineTo(FP.l - 6, y - 4); ctx.lineTo(FP.l - 6, y + 4); ctx.fill();
+    if (probe && probe.o === o) circle(ctx, X(probe.p.b), Y(probe.p.t), 6, null, tok.ink, 2);
+  }
+  const nearestT = (pts, tt) => { let lo = 0, hi = pts.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (pts[m].t < tt) lo = m; else hi = m; } return tt - pts[lo].t < pts[hi].t - tt ? pts[lo] : pts[hi]; };
+  const probeText = (s, p) => `${NAMES[s]}   z ${fz(p.z)}\ntime ${num(p.t)} T, bearing ${num(p.b, 0)}°\nlight left at ${num(p.tE)} T\nflux ${(10 ** p.lf).toPrecision(2)}`;
+  function tip(txt, x, y) { const e = $('tip'); if (!txt) { e.hidden = true; return; } e.textContent = txt; e.hidden = false; const b = e.getBoundingClientRect(); e.style.left = clamp(x + 14, 4, innerWidth - b.width - 4) + 'px'; e.style.top = (y + 14 + b.height > innerHeight ? y - b.height - 12 : y + 14) + 'px'; }
+  function bindFall(cv, getO) {
+    const show = (T, p) => { probe = { o: getO(), s: T.s, p }; const [w, h] = sizes.get(cv), G = fallGeo(w, h), r = cv.getBoundingClientRect(); tip(probeText(T.s, p), r.left + G.X(p.b), r.top + G.Y(p.t)); request(); };
+    const hide = () => { probe = null; tip(); request(); };
+    const at = e => { const r = cv.getBoundingClientRect(), [w, h] = sizes.get(cv), G = fallGeo(w, h), mx = e.clientX - r.left, my = e.clientY - r.top, tt = (my - FP.t) / (h - FP.t - FP.b) * tView; let best = null;
+      for (const T of tracks[getO()]) { if (!T.pts.length) continue; const p = nearestT(T.pts, tt); let dx = abs(G.X(p.b) - mx); const d = hypot(dx, G.Y(p.t) - my); if (!best || d < best.d) best = { d, T, p }; }
+      if (best && best.d < 60) show(best.T, best.p); else hide(); };
+    cv.addEventListener('pointermove', at); cv.addEventListener('pointerdown', at); cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hide(); }); cv.addEventListener('blur', hide);
+    cv.addEventListener('keydown', e => { const L = tracks[getO()].filter(T => T.pts.length); if (!L.length || !/^Arrow|Escape/.test(e.key)) return; e.preventDefault(); if (e.key === 'Escape') return hide();
+      let i = probe && probe.o === getO() ? L.findIndex(T => T.s === probe.s) : 0, tt = probe ? probe.p.t : t; if (i < 0) i = 0; if (probe) { if (e.key === 'ArrowRight') i = (i + 1) % L.length; if (e.key === 'ArrowLeft') i = (i + L.length - 1) % L.length; if (e.key === 'ArrowDown') tt += tView / 40; if (e.key === 'ArrowUp') tt -= tView / 40; } show(L[i], nearestT(L[i].pts, tt)); });
+  }
+
+  // ---------- readouts ----------
+  const pan = {};
+  function buildPanel(key, host) {
+    const sky = el('div', 'sky'), a = el('div'), b = el('div'), dial = el('canvas', 'dial'), fall = el('canvas', 'fall'); dial.setAttribute('role', 'img'); fall.setAttribute('role', 'img'); fall.tabIndex = 0;
+    dial.setAttribute('aria-label', 'Sky dial: direction each galaxy is seen in, and its distance when the light left. Values are in the table below.'); fall.setAttribute('aria-label', 'Sky history: bearing of each galaxy against time. Arrow keys step through times and galaxies.');
+    a.append(el('h3', '', 'Sky now'), dial); b.append(el('h3', '', 'Sky history'), fall); sky.append(a, b);
+    const wrap = el('div', 'tbl'), tb = el('table', 't'), hd = tb.createTHead().insertRow(), body = tb.createTBody(), rows = [];
+    for (const [h, c] of [['Galaxy'], ['Distance (R₀)'], ['Expansion (c)'], ['Motion (c)'], ['Total (c)'], ['Light left (T)'], ['z'], ['Split of z', 'l']]) { const th = el('th', c || '', h); th.scope = 'col'; hd.append(th); }
+    for (let i = 0; i < 5; i++) { const tr = body.insertRow(), c = []; for (let k = 0; k < 8; k++) c.push(tr.insertCell()); const bt = el('button', 'pick'), sw = el('b'), nm = el('span'); bt.type = 'button'; bt.append(sw, nm); c[0].append(bt); c[7].className = 'l';
+      const sp = el('div', 'split'), u = el('u'), e1 = el('i'), e2 = el('i'), fx = el('div', 'sm'); sp.append(u, e1, e2); c[7].append(sp, fx); const R = { tr, c, bt, sw, nm, u, e1, e2, fx, sp, s: 0 }; tr.addEventListener('click', () => { sel = { o: key === 'C' ? 0 : outer, s: R.s }; touch(); }); rows.push(R); }
+    wrap.append(tb); const note = el('p', 'hint'); note.style.marginTop = '6px'; host.append(sky, wrap, note); pan[key] = { dial, fall, rows, note }; ro.observe(dial); ro.observe(fall); bindFall(fall, () => key === 'C' ? 0 : outer);
+  }
+  const set = (e, s) => { if (e.textContent !== s) e.textContent = s; };
+  function updateReadouts() {
+    let pos = 0.05, neg = 0.05; const Z = 30;
+    for (const o of [0, outer]) for (const s of sources(o)) { const r = now.obs[o][s]; if (r.seen && isFinite(r.z)) { pos = max(pos, max(0, r.lnE) + max(0, r.lnD)); neg = max(neg, -min(0, r.lnE) - min(0, r.lnD)); } }
+    const k = min((100 - Z) / pos, Z / neg);
+    for (const o of [0, outer]) { const p = pan[other(o)]; let fast = false;
+      sources(o).forEach((s, i) => { const R = p.rows[i], r = now.obs[o][s], v = now.vel[o][s], ok = r.seen && isFinite(r.z), c = R.c; R.s = s; const cur = sel.o === o && sel.s === s;
+        R.tr.className = cur ? 'cur' : ''; R.bt.setAttribute('aria-pressed', cur); set(R.nm, NAMES[s]); R.sw.style.background = ok ? zCol(r.z) : 'transparent'; R.sw.style.borderColor = ok ? 'transparent' : 'var(--muted)'; R.sw.style.borderStyle = ok ? 'solid' : 'dashed';
+        const over = v.v > 1; fast = fast || over; set(c[1], num(v.D)); set(c[2], num(v.vExp)); set(c[3], num(v.vPec)); set(c[4], num(v.v) + (over ? ' ▲' : '')); set(c[5], r.seen ? num(r.tE) : '–'); set(c[6], ok ? fz(r.z) : r.seen ? 'n/a' : 'no light yet'); R.sp.hidden = !ok;
+        set(R.fx, ok ? `×${num(r.E)} · ×${num(r.Ds * r.Do)}` : '');
+        if (ok) { R.u.style.left = Z + '%'; let hi = Z, lo = Z; for (const [e, l, col] of [[R.e1, r.lnE, 'exp'], [R.e2, r.lnD, 'mot']]) { const wd = abs(l) * k; e.style.background = `var(--${col})`; e.style.width = max(0, wd - (wd > 4 ? 1.5 : 0)) + '%'; if (l >= 0) { e.style.left = hi + '%'; hi += wd; } else { lo -= wd; e.style.left = lo + '%'; } } }
+      });
+      set(p.note, fast ? '▲ The distance is growing faster than light. That is allowed: space is being added in between, and nothing overtakes light locally.' : 'Split: ×expansion · ×motion. Multiply the two to get 1 + z.');
+    }
+  }
+
+  // ---------- shared charts ----------
+  const CP = { l: 46, r: 14, t: 10, b: 36 };
+  function frame(ctx, w, h, o) {
+    const X = v => CP.l + (v - o.x0) / (o.x1 - o.x0) * (w - CP.l - (o.r || CP.r)), Y = v => h - CP.b - (v - o.y0) / (o.y1 - o.y0) * (h - CP.t - CP.b), xr = w - (o.r || CP.r);
+    for (const v of o.xt) text(ctx, tick(v), X(v), h - CP.b + 11); for (const [v, l] of o.yt) { path(ctx, [[CP.l, Y(v)], [xr, Y(v)]], tok.line, 1); text(ctx, l, CP.l - 6, Y(v), { al: 'right' }); }
+    if (o.y0 < 0) path(ctx, [[CP.l, Y(0)], [xr, Y(0)]], tok.muted, 1.3); text(ctx, o.xl, (CP.l + xr) / 2, h - 7); ctx.save(); ctx.translate(9, (CP.t + h - CP.b) / 2); ctx.rotate(-PI / 2); text(ctx, o.yl, 0, 0); ctx.restore();
+    return { X, Y, xr, clip() { ctx.save(); ctx.beginPath(); ctx.rect(CP.l, CP.t, xr - CP.l, h - CP.t - CP.b); ctx.clip(); } };
+  }
+  const chartHits = {};
+  const points = () => { const out = []; for (const o of [0, outer]) for (const s of sources(o)) { const r = now.obs[o][s]; if (r.seen && isFinite(r.z)) out.push({ o, s, r, v: now.vel[o][s] }); } return out; };
+  function plotPts(ctx, F, pts, fx, id, w) {
+    const boxes = []; chartHits[id] = pts.map(p => { const x = F.X(fx(p)), y = F.Y(p.r.z), cur = p.o === sel.o && p.s === sel.s; marker(ctx, p.o, x, y, 5, cur ? tok.copper : null); return { x, y, p }; });
+    for (const { x, y, p } of chartHits[id]) for (const [dx, dy, al] of [[9, 0, 'left'], [-9, 0, 'right'], [0, -14, 'center'], [0, 15, 'center']]) {
+      const bx = al === 'left' ? x + dx : al === 'right' ? x + dx - 16 : x - 8, b = [bx, y + dy - 6, bx + 16, y + dy + 6]; if (b[2] > w || b[0] < CP.l || b[1] < 0) continue;
+      if (boxes.some(c => c[0] < b[2] && c[2] > b[0] && c[1] < b[3] && c[3] > b[1]) || chartHits[id].some(q => q.x > b[0] - 5 && q.x < b[2] + 5 && q.y > b[1] - 4 && q.y < b[3] + 4 && q.p !== p)) continue;
+      boxes.push(b); text(ctx, NAMES[p.s], x + dx, y + dy, { al, c: tok.ink, halo: tok.panel }); break;
+    }
+  }
+  const zRange = pts => { const hi = max(0.1, ...pts.map(p => p.r.z)), lo = min(0, ...pts.map(p => p.r.z)); return [lo < 0 ? -niceTop(-lo * 1.2) : 0, niceTop(hi * 1.12)]; };
+  const yT = (a, b) => ticks(a, b, 5).map(v => [v, tick(v)]);
+  function empty(ctx, w, h) { text(ctx, t === 0 ? 'Press Play: no light has arrived yet' : 'No redshift to plot', (w + CP.l) / 2, h / 2 - 12, { size: 13, c: tok.ink, halo: tok.panel }); }
+  function drawHub() {
+    const { ctx, w, h } = fit($('cHub')); if (w < 10) return; const pts = points(), [y0, y1] = zRange(pts), x1 = niceTop(max(0.1, ...pts.map(p => p.v.D)) * 1.1), F = frame(ctx, w, h, { x0: 0, x1, y0, y1, xt: ticks(0, x1, 5), yt: yT(y0, y1), xl: 'distance now (R₀)', yl: 'z' });
+    if (P.H0 > 0 || P.law === 'recollapsing') { const l = [], th = min(now.eta, PI, x1 / now.a); let lab = null; for (let i = 0; i <= 80; i++) { const q = th * i / 80, z = now.a / M.X.a(now.eta - q) - 1; l.push([F.X(q * now.a), F.Y(z)]); if (z <= y1 && z >= y0) lab = l[l.length - 1]; } F.clip(); path(ctx, l, tok.muted, 1.5, [5, 4]); ctx.restore(); if (lab && pts.length) text(ctx, 'expansion alone', clamp(lab[0], CP.l + 90, F.xr) - 6, clamp(lab[1] + 14, 18, h - CP.b - 10), { al: 'right', halo: tok.panel }); }
+    if (!pts.length) empty(ctx, w, h); plotPts(ctx, F, pts, p => p.v.D, 'cHub', w);
+  }
+  function drawVel() {
+    const { ctx, w, h } = fit($('cVel')); if (w < 10) return; const pts = points(), [y0, y1] = zRange(pts), vs = pts.map(p => p.v.v), x1 = niceTop(max(0.5, ...vs) * 1.1), x0 = min(0, ...vs) < 0 ? -niceTop(-min(...vs) * 1.1) : 0;
+    const F = frame(ctx, w, h, { x0, x1, y0, y1, xt: ticks(x0, x1, 5), yt: yT(y0, y1), xl: 'relative velocity now (c)', yl: 'z' }), sr = []; for (let i = 0; i <= 200; i++) { const v = max(x0, -0.999) + (min(x1, 0.9999) - max(x0, -0.999)) * (1 - (1 - i / 200) ** 2); sr.push([F.X(v), F.Y(sqrt((1 + v) / (1 - v)) - 1)]); }
+    F.clip(); path(ctx, [[F.X(x0), F.Y(x0)], [F.X(x1), F.Y(x1)]], tok.muted, 1.5, [5, 4]); path(ctx, sr, tok.muted, 1.5); ctx.restore();
+    if (pts.length) { const u = min(x1, y1) * 0.8; text(ctx, 'z = v/c', F.X(u) + 6, F.Y(u) + 13, { al: u > x1 * 0.75 ? 'right' : 'left', halo: tok.panel }); const q = y1 * 0.88 + 1, v = (q * q - 1) / (q * q + 1); if (v < x1) { const lx = F.X(v); text(ctx, 'special relativity', lx + (lx > w * 0.6 ? -7 : 7), F.Y(q - 1), { al: lx > w * 0.6 ? 'right' : 'left', halo: tok.panel }); } }
+    if (!pts.length) empty(ctx, w, h); plotPts(ctx, F, pts, p => p.v.v, 'cVel', w);
+  }
+  let timeCache = document.createElement('canvas'), TF = null;
+  function drawTime() {
+    const cv = $('cTime'), { ctx, w, h } = fit(cv); if (w < 10) return; const key = sel.o + '-' + sel.s;
+    if (dirtyStatic || timeCache.key !== key || timeCache.width !== cv.width || timeCache.height !== cv.height) {
+      timeCache.width = cv.width; timeCache.height = cv.height; timeCache.key = key; const g = timeCache.getContext('2d'), d = dprOf(); g.scale(d, d);
+      const L = [...tracks[0], ...tracks[outer]].filter(T => T.pts.length > 1); let lo = 0, hi = log(1.5); for (const T of L) for (const p of T.pts) { const l = log(1 + p.z); lo = min(lo, l); hi = max(hi, l); }
+      const y0 = lo < 0 ? max(lo * 1.15, log(0.05)) : 0, y1 = hi * 1.06, yt = []; for (const v of [0, 1, -0.5, 10, 0.5, 3, 100, 1000, -0.9, 30, 300, -0.25, 0.2, 2, 5]) { const l = log(1 + v); if (l >= y0 && l <= y1 && yt.every(q => abs(q[0] - l) / (y1 - y0) * (h - CP.t - CP.b) > 18)) yt.push([l, tick(v)]); }
+      const F = TF = frame(g, w, h, { x0: 0, x1: tView, y0, y1, xt: ticks(0, tView, 5), yt, xl: 'time (T)', yl: 'z (log scale of 1 + z)', r: 34 });
+      if (y0 < 0) { g.globalAlpha = 0.13; g.fillStyle = tok.blue; g.fillRect(CP.l, F.Y(0), F.xr - CP.l, F.Y(y0) - F.Y(0)); g.globalAlpha = 1; text(g, 'blueshift', CP.l + 5, F.Y(0) + 9, { al: 'left' }); }
+      if (M.X.tTurn) { path(g, [[F.X(M.X.tTurn), CP.t], [F.X(M.X.tTurn), h - CP.b]], tok.muted, 1); text(g, 'turnaround', F.X(M.X.tTurn) + 4, CP.t + 6, { al: 'left', halo: tok.panel }); }
+      F.clip(); for (const T of L.sort((a, b) => (a.o === sel.o && a.s === sel.s) - (b.o === sel.o && b.s === sel.s))) { const cur = T.o === sel.o && T.s === sel.s; g.globalAlpha = cur ? 1 : 0.6; path(g, T.pts.map(p => [F.X(p.t), F.Y(log(1 + p.z))]), tok['obs' + other(T.o)], cur ? 3 : 1.6); } g.restore(); g.globalAlpha = 1;
+      const ends = L.map(T => { const p = T.pts[T.pts.length - 1]; return { T, x: F.X(p.t), y: clamp(F.Y(log(1 + p.z)), CP.t + 4, h - CP.b - 4) }; }).sort((a, b) => a.y - b.y); for (let i = 1; i < ends.length; i++) ends[i].y = max(ends[i].y, ends[i - 1].y + 11); let mx = h - CP.b + 2; for (let i = ends.length - 1; i >= 0; i--) { ends[i].y = min(ends[i].y, mx); mx = ends[i].y - 11; }
+      for (const e of ends) { marker(g, e.T.o, F.xr + 6, e.y, 2.8); text(g, NAMES[e.T.s], F.xr + 13, e.y, { al: 'left', size: 11, c: tok.ink }); }
+    }
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(timeCache, 0, 0); ctx.restore(); const x = TF.X(t); path(ctx, [[x, CP.t], [x, h - CP.b]], tok.ink, 1.5);
+    for (const p of points()) marker(ctx, p.o, x, clamp(TF.Y(log(1 + p.r.z)), CP.t, h - CP.b), 3.5);
+  }
+  for (const id of ['cHub', 'cVel']) { const cv = $(id), f = e => { const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; let b = null; for (const q of chartHits[id] || []) { const d = hypot(q.x - mx, q.y - my); if (d < 28 && (!b || d < b.d)) b = { d, q }; } if (!b) return tip(); const p = b.q.p; tip(`${NAMES[p.s]} seen from ${NAMES[p.o]}   z ${fz(p.r.z)}\ndistance now ${num(p.v.D)} R₀\nvelocity now ${num(p.v.v)} c`, e.clientX, e.clientY); if (e.type === 'pointerdown') { sel = { o: p.o, s: p.s }; touch(); } }; cv.addEventListener('pointermove', f); cv.addEventListener('pointerdown', f); cv.addEventListener('pointerleave', () => tip()); }
+  { const cv = $('cTime'), f = e => { if (!TF || !tracks) return; const r = cv.getBoundingClientRect(), tt = clamp((e.clientX - r.left - TF.X(0)) / (TF.X(tView) - TF.X(0)) * tView, 0, min(tView, M.X.tEnd)); let s = `time ${num(tt)} T`; for (const o of [0, outer]) { s += `\nfrom ${NAMES[o]}: ` + (tracks[o].filter(T => T.pts.length && T.pts[0].t <= tt).map(T => `${NAMES[T.s]} ${fz(nearestT(T.pts, tt).z)}`).join(', ') || 'nothing yet'); } tip(s, e.clientX, e.clientY); }; cv.addEventListener('pointermove', f); cv.addEventListener('pointerdown', f); cv.addEventListener('pointerleave', () => tip()); }
+
+  // ---------- words ----------
+  const listOf = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+  function notice() {
+    const O = NAMES[outer], ob = sources(outer).filter(s => now.obs[outer][s].seen && isFinite(now.obs[outer][s].z)), still = M.G.every(g => g.beta0 === 0), X = M.X, spread = M.G.some(g => g.theta > 0);
+    if (still && !spread) return 'Nothing ever separates. Expansion stretches distances that already exist, and here there are none.';
+    if (X.tTurn) {
+      const cross = tracks[outer].map(T => { const p = T.pts; for (let i = p.length - 1; i > 0; i--) if (p[i].z < 0 && p[i - 1].z >= 0) return p[i - 1].t + (p[i].t - p[i - 1].t) * p[i - 1].z / (p[i - 1].z - p[i].z); return null; }).filter(v => v != null).sort((a, b) => a - b);
+      return (X.h < 0.2 ? `The sphere barely grows before it turns around at t = ${num(X.tTurn)}, so nearly all light arrives while space is shrinking. ` : `Redshift outlives expansion. The sphere turns around at t = ${num(X.tTurn)}, but light arriving just after that spent most of its trip while space was growing. `) + (cross.length ? `${O} sees its first galaxy turn blue at t = ${num(cross[0])}` + (cross.length > 1 ? ` and the last of ${cross.length} at t = ${num(cross[cross.length - 1])}.` : '.') : `${O} sees no galaxy change from red to blue before the crunch.`);
+    }
+    if (X.H0 === 0 && still) return 'Nothing moves and nothing grows, so there is no redshift at all. Raise the expansion rate or the galaxy speed.';
+    if (X.H0 === 0) { if (ob.length < 2) return 'Motion only: the sphere never grows, so every shift you will see comes from the galaxies\' own movement.'; const q = ob.map(s => [s, now.obs[outer][s].z]).sort((a, b) => a[1] - b[1]), a = q[0], b = q[q.length - 1]; return `Motion only: the two observers' points do not fall on one curve. From ${O} right now, ${NAMES[a[0]]} has z = ${fz(a[1])} and ${NAMES[b[0]]} has z = ${fz(b[1])}, depending on who is moving which way.`; }
+    if (still) return 'Expansion only: the points of both observers fall on the same curve. With no private motion, redshift depends only on distance, and no galaxy can tell it is not the center.';
+    const waiting = sources(outer).filter(s => first[outer][s].t > t && isFinite(first[outer][s].t));
+    if (waiting.length) { const ord = sources(outer).filter(s => isFinite(first[outer][s].t)).sort((a, b) => first[outer][a].t - first[outer][b].t); return `First light: C sees the others in order of how far away they started. An observer that moves can see them in a different order. ${O} sees ${listOf(ord.map((s, i) => NAMES[s] + (i === 0 || i === ord.length - 1 ? ` (t = ${num(first[outer][s].t)})` : '')))}.`; }
+    const blue = []; const blind = [0, outer].filter(o => !sources(o).some(s => now.obs[o][s].seen)); for (const o of [0, outer]) for (const s of sources(o)) { const r = now.obs[o][s]; if (r.seen && r.z < 0) blue.push(`${NAMES[s]} seen from ${NAMES[o]}`); }
+    if (blind.length) return `The other galaxies started so far away that no light from them has reached ${listOf(blind.map(o => NAMES[o]))}.`;
+    return 'Nobody is the center. ' + (blue.length ? `In an expanding universe every observer tends to see the others recede. Blueshifted right now, because motion wins over expansion: ${listOf(blue)}.` : `${O} also sees the others recede, just as C does.` + ' A neighbor moving its way shows less redshift than others at the same distance.');
+  }
+  function kpi() {
+    const d = now.eta * 180 / PI, k = [['Time', `${num(t)} T`, pauseWhy || (playing ? 'playing' : 'paused')], ['Size of the sphere', `${num(now.a)} R₀`, now.adot < 0 ? 'shrinking' : now.adot === 0 ? 'constant' : 'growing'], ['Radius changes at', `${num(now.adot / M.X.c)} c`, `speed of light c = ${num(M.X.c, 3)} R₀/T`], ['Light has covered', d >= 180 ? 'everything' : `${num(d, 0)}°`, isFinite(M.X.etaSup) && M.X.etaSup < PI ? `can never pass ${num(M.X.etaSup * 180 / PI, 0)}°` : 'of 180° to the far side']];
+    const host = $('kpis'); if (!host.children.length) for (const _ of k) { const c = el('div', 'kpi'); c.append(el('div', 'k'), el('div', 'v'), el('div', 's')); host.append(c); }
+    k.forEach((r, i) => r.forEach((s, j) => set(host.children[i].children[j], s)));
+  }
+  function flags() {
+    const f = []; if (pauseWhy) f.push([pauseWhy, 1]); if (!P.drag) f.push(['Motion does not fade: not physical, for comparison', 1]);
+    for (const o of [0, outer]) { const never = sources(o).filter(s => first[o][s].t === Infinity), seen = sources(o).filter(s => now.obs[o][s].seen).length; f.push([`${NAMES[o]} sees ${seen} of 5` + (never.length ? `, and never will see ${listOf(never.map(s => NAMES[s]))}` : ''), never.length > 0]); }
+    const key = JSON.stringify(f), host = $('flags'); if (host.dataset.k === key) return; host.dataset.k = key; host.replaceChildren(...f.map(([s, w]) => el('span', 'chip' + (w ? ' warn' : ''), s)));
+  }
+
+  // ---------- loop ----------
+  let queued = false, last = 0, lastDom = 0;
+  function request() { if (!queued) { queued = true; requestAnimationFrame(tickFrame); } }
+  function touch() { lastDom = 0; request(); }
+  function tickFrame(ts) {
+    queued = false; const dt = min(0.1, (ts - last) / 1000 || 0); last = ts;
+    if (dirtyModel) { rebuild(); dirtyModel = false; }
+    if (playing) { t += dt * 0.5 * speed; const X = M.X;
+      if (t >= X.tEnd) { t = X.tEnd; playing = false; pauseWhy = X.tTurn ? 'Paused just before the Big Crunch' : 'Paused: the sphere is 1,000 times its first size'; lastDom = 0; syncPlay(); }
+      else if (t >= tView && !X.tCrunch) { tView = min(X.tEnd, tView * 1.6); dirtyTracks = true; } }
+    if (dirtyTracks) { buildTracks(); dirtyTracks = false; dirtyStatic = true; probe = null; tip(); }
+    compute(); drawSphere(ts);
+    for (const o of [0, outer]) { drawDial(pan[other(o)].dial, o); drawFall(pan[other(o)].fall, o); } drawHub(); drawTime(); drawVel(); dirtyStatic = false;
+    if (ts - lastDom > 80 || lastDom === 0) { lastDom = ts; updateReadouts(); kpi(); flags(); set($('notice'), notice()); $('time').value = t / tView * 1000; $('time').setAttribute('aria-valuetext', num(t) + ' T'); set($('timeOut'), `t = ${num(t)}`); }
+    if (playing || !reduced) request();
+  }
+
+  // ---------- controls ----------
+  function syncPlay() { $('play').textContent = playing ? 'Pause' : 'Play'; }
+  function setPlay(on) { if (on && t >= M.X.tEnd) t = 0; playing = on; pauseWhy = ''; syncPlay(); touch(); }
+  const SL = [['kappa', 'Speed of light κ (circumferences per T)', 0.02, 1, 0.01, 2], ['H0', 'Expansion rate H₀ (per T)', 0, 2, 0.01, 2], ['beta0', 'Galaxy speed β₀ (fraction of c)', 0, 0.95, 0.01, 2], ['theta0', 'Starting spread θ₀ (radians)', 0, 0.6, 0.01, 2]], ctl = {};
+  for (const [k, lab, lo, hi, st, d] of SL) { const L = el('label', 'ctl'), out = el('output'), inp = el('input'); L.append(el('span', '', lab), out, inp); Object.assign(inp, { type: 'range', min: lo, max: hi, step: st }); inp.addEventListener('input', () => { P[k] = +inp.value; custom(); }); ctl[k] = { inp, out, d }; $('sliders').append(L); }
+  function custom() { document.querySelectorAll('#presets button').forEach(b => b.setAttribute('aria-pressed', 'false')); set($('presetNote'), 'Your own settings.'); changed(); }
+  function changed() { if (P.law === 'recollapsing') P.H0 = max(0.05, P.H0); pauseWhy = ''; syncControls(); legends(); dirtyModel = true; touch(); }
+  function syncControls() {
+    ctl.H0.inp.min = P.law === 'recollapsing' ? 0.05 : 0; for (const [k] of SL) { ctl[k].inp.value = P[k]; ctl[k].out.textContent = P[k].toFixed(ctl[k].d); }
+    $('law').value = P.law; $('drag').checked = P.drag; $('dragNote').hidden = P.drag; $('ratio').textContent = `H₀R₀/c = ${num(P.H0 / (2 * PI * P.kappa), 3)}  (expansion vs light)`; $('lnEH').disabled = !(P.law === 'accelerating' && P.H0 > 0 || P.law === 'recollapsing');
+    P.arr.forEach((g, i) => { for (const f in arrIn[i]) if (document.activeElement !== arrIn[i][f]) arrIn[i][f].value = g[f]; });
+  }
+  const arrIn = P.arr.map((_, i) => { const tr = $('arr').tBodies[0].insertRow(), o = {}; tr.insertCell().textContent = NAMES[i];
+    for (const [f, lo, hi, st, lab] of [['bearing', 0, 360, 1, 'bearing'], ['dist', 0, 60, 0.05, 'distance factor'], ['speed', 0, 50, 0.1, 'speed factor'], ['heading', -180, 180, 5, 'heading offset'], ['mass', 0.05, 20, 0.1, 'mass']]) { const td = tr.insertCell(); if (!i && f !== 'mass') { td.textContent = '–'; continue; }
+      const inp = o[f] = el('input'); Object.assign(inp, { type: 'number', min: lo, max: hi, step: st }); inp.setAttribute('aria-label', `${NAMES[i]} ${lab}`); inp.addEventListener('input', () => { const v = parseFloat(inp.value); if (isFinite(v)) { P.arr[i][f] = clamp(v, lo, hi); custom(); arrangeNote(''); } }); inp.addEventListener('blur', () => { inp.value = P.arr[i][f]; }); td.append(inp); } return o; });
+  const arrangeNote = s => set($('arrNote'), (s ? s + ' ' : '') + 'Heading 0° is straight away from C, 180° straight at it. Speeds stop at 0.98 c and distances at 3 radians.');
+  function restart() { t = 0; pauseWhy = ''; if (!reduced) playing = true; syncPlay(); }
+  $('aDef').onclick = () => { P.arr = Phys.arrangements.default(); arrangeNote(''); restart(); custom(); }; $('aPen').onclick = () => { P.arr = Phys.arrangements.pentagon(); arrangeNote(''); restart(); custom(); }; $('aRnd').onclick = () => { P.arr = Phys.arrangements.random(seed); arrangeNote(`Shuffle number ${seed}.`); seed++; restart(); custom(); };
+  $('law').onchange = e => { P.law = e.target.value; t = 0; custom(); }; $('drag').onchange = e => { P.drag = e.target.checked; custom(); };
+
+  const G5 = (speed, heading) => { const a = Phys.arrangements.default(); a[5] = { bearing: 297, dist: 6, speed, heading, mass: 0.3 }; return a; };
+  const PRE = [
+    ['Motion only', { H0: 0, law: 'coasting' }, 'The sphere keeps its size. All redshift is Doppler shift.'],
+    ['Expansion only', { beta0: 0 }, 'The galaxies sit still on the grid and only space grows.'],
+    ['Both', {}, 'The defaults: moving galaxies on a sphere that grows faster and faster.'],
+    ['One point, no motion', { theta0: 0, beta0: 0 }, 'All six start on one spot. Expansion alone never separates them.'],
+    ['Coasting from one point', { theta0: 0, beta0: 0.5, law: 'coasting', arr: 'pentagon' }, 'All five race away from C at half the speed of light. C\'s z for them never changes: +0.73 forever.'],
+    ['Recollapse', { law: 'recollapsing', arr: 'pentagon' }, 'The sphere turns around at t = 3.01, yet G1 still sees every galaxy redshifted until t = 5.26. The nearer ones turn blue first, the far pair not until t = 5.95.'],
+    ['Found during the collapse', { law: 'recollapsing', arr: () => G5(0, 0), sel: 5 }, 'G5 rests 1.5 radians from C. C first sees it at t = 3.42, after the turnaround at 3.01.'],
+    ['Never seen', { arr: () => G5(3, 180), sel: 5 }, 'G5 starts 1.5 radians from C and heads straight at it at 0.9 c. Its dot ends up 0.71 radians from C, well inside the 1.26 radian edge, yet its light never arrives.'],
+  ];
+  function applyPreset(i) {
+    const [, s, note] = PRE[i]; Object.assign(P, { kappa: 0.1, beta0: 0.3, H0: 0.5, theta0: 0.25, law: 'accelerating', drag: true }); for (const k in s) if (k !== 'arr' && k !== 'sel') P[k] = s[k];
+    P.arr = typeof s.arr === 'function' ? s.arr() : Phys.arrangements[s.arr || 'default'](); sel = { o: 0, s: s.sel || 1 }; arrangeNote(''); restart(); changed(); document.querySelectorAll('#presets button').forEach((b, j) => b.setAttribute('aria-pressed', i === j)); set($('presetNote'), note);
+  }
+  PRE.forEach(([n], i) => { const b = el('button', '', n); b.type = 'button'; b.onclick = () => applyPreset(i); $('presets').append(b); });
+  $('play').onclick = () => setPlay(!playing); $('reset').onclick = () => { t = 0; playing = false; pauseWhy = ''; dirtyModel = true; syncPlay(); touch(); };
+  $('time').addEventListener('input', e => { t = min(M.X.tEnd, e.target.value / 1000 * tView); playing = false; pauseWhy = ''; syncPlay(); touch(); });
+  $('speed').onchange = e => { speed = +e.target.value; };
+  function placeMarks() { const h = $('scrub'); h.querySelectorAll('i').forEach(e => e.remove()); if (!M.X.tTurn) return; for (const [tt, s, c] of [[M.X.tTurn, 'turnaround', ''], [M.X.tCrunch, 'Big Crunch', 'end']]) { const e = el('i', c, `${s} ${num(tt)}`), f = tt / tView; e.style.left = `calc(8px + (100% - 16px) * ${f})`; h.append(e); } }
+  const setSize = v => { trueSize = v; $('szTrue').setAttribute('aria-pressed', v); $('szFix').setAttribute('aria-pressed', !v); touch(); }; $('szTrue').onclick = () => setSize(true); $('szFix').onclick = () => setSize(false);
+  $('edgeObs').onchange = e => { edgeSel = e.target.value; touch(); }; $('lnHub').onchange = $('lnEH').onchange = () => { legends(); touch(); };
+  $('outer').onchange = e => { const n = +e.target.value; if (sel.o === outer) sel = { o: n, s: sel.s === n ? 0 : sel.s }; outer = n; $('outName').textContent = NAMES[n]; $('edgeObs').options[1].textContent = NAMES[n]; dirtyTracks = true; legends(); touch(); };
+
+  function spin(dx, dy) { // drag right/up moves the near surface right/up
+    const rot = (i, d) => { const c = cos(d), s = sin(d), a = V[i], o = V[2]; V[i] = comb(c, a, s, o); V[2] = comb(c, o, -s, a); }; rot(0, dx); rot(1, dy);
+    const n = v => { const L = hypot(...v); return v.map(x => x / L); }; V[2] = n(V[2]); V[1] = n(comb(1, V[1], -dot(V[1], V[2]), V[2])); V[0] = cross(V[1], V[2]); request();
+  }
+  let grab = null; cvS.addEventListener('pointerdown', e => { grab = { x: e.clientX, y: e.clientY, m: 0 }; cvS.setPointerCapture(e.pointerId); });
+  cvS.addEventListener('pointermove', e => { if (!grab) return; const dx = e.clientX - grab.x, dy = e.clientY - grab.y; grab.m += hypot(dx, dy); grab.x = e.clientX; grab.y = e.clientY; const k = max(90, globe); if (grab.m > 4) spin(dx / k, -dy / k); });
+  const drop = e => { if (grab && grab.m <= 4 && e.type === 'pointerup') { const r = cvS.getBoundingClientRect(); let b = null; for (const [x, y, i, z] of hits) { const d = hypot(x - e.clientX + r.left, y - e.clientY + r.top) + (z < 0 ? 8 : 0); if (d < 24 && i !== sel.o && (!b || d < b.d)) b = { d, i }; } if (b) { sel = { o: sel.o, s: b.i }; touch(); } } grab = null; };
+  cvS.addEventListener('pointerup', drop); cvS.addEventListener('pointercancel', drop);
+  cvS.addEventListener('keydown', e => { const k = { ArrowLeft: [-0.12, 0], ArrowRight: [0.12, 0], ArrowUp: [0, 0.12], ArrowDown: [0, -0.12] }[e.key]; if (k) { e.preventDefault(); spin(...k); } });
+
+  // ---------- legends (built once per theme / option change) ----------
+  function legends() {
+    const item = (cls, style, s) => { const e = el('span'), b = el('b', cls); Object.assign(b.style, style); e.append(b, s); return e; }, g = [-0.5, 0, 1, 5].map(z => zCol(z)).join(','), ramp = () => item('ramp', { background: `linear-gradient(90deg, ${g})` }, 'z from −0.5 through 0 to +5 or more'), eO = NAMES[edgeO()];
+    const L = [ramp(), item('ln', { borderColor: tok.ink }, `edge of what ${eO} can see`), item('ring', {}, 'starting position'), item('ring d', {}, 'galaxy not yet seen')]; if ($('lnHub').checked && P.H0 > 0) L.push(item('ln', { borderColor: tok.copper, borderTopStyle: 'dashed' }, 'recession at light speed')); if ($('lnEH').checked && !$('lnEH').disabled) L.push(item('ln', { borderColor: tok.copper, borderTopStyle: 'dotted' }, 'point of no return' + (P.law === 'accelerating' && $('lnHub').checked ? ' (the same circle under this law)' : ''))); $('lgSphere').replaceChildren(...L);
+    $('lgSky').replaceChildren(ramp(), el('span', '', 'Fainter tracks: less light (each quarter of the fade is a factor of 10)'), item('ramp', { background: tok.exp, width: '16px' }, 'expansion'), item('ramp', { background: tok.mot, width: '16px' }, 'motion'));
+    document.querySelectorAll('.obsLg').forEach(h => h.replaceChildren(item('dot', { background: tok.obsC }, 'seen from C'), item('tri', { borderBottomColor: tok.obsO }, `seen from ${NAMES[outer]}`)));
+  }
+
+  // ---------- start ----------
+  readTokens(); buildPanel('C', $('panC')); buildPanel('O', $('panO')); for (const id of ['sphere', 'cHub', 'cTime', 'cVel']) ro.observe($(id));
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readTokens(); legends(); dirtyStatic = true; touch(); });
+  document.fonts.ready.then(() => { dirtyStatic = true; touch(); });
+  spin(-0.25, -0.3); legends(); applyPreset(2);
+  if (new URLSearchParams(location.search).get('test') === '1') {
+    const R = Phys.runTests(), ok = R.filter(r => r.ok).length, f = v => typeof v === 'number' ? v.toFixed(5) : String(v); $('tests').hidden = false; $('testHead').textContent = `Acceptance tests: ${ok} of ${R.length} pass`;
+    for (const r of R) { const tr = $('testRows').insertRow(); tr.style.cursor = 'default'; tr.insertCell().textContent = r.name; const c = tr.insertCell(); c.textContent = r.ok ? 'pass' : 'FAIL'; c.className = r.ok ? 'pass' : 'fail'; tr.insertCell().textContent = f(r.got); tr.insertCell().textContent = f(r.want); }
+  }
+})();
+</script>
+</body>
+</html>

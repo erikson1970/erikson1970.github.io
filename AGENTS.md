@@ -14,12 +14,12 @@ This repo serves `erikson1970.github.io` as a whole:
   primary project is `projects/world-history/`, the world-history explorer
   described throughout the rest of this file. A second,
   `projects/representing-3d-shapes/`, is a single generated page plus
-  downloadable STL/SCAD files (see its own `README.md`). Two further
+  downloadable STL/SCAD files (see its own `README.md`). Four further
   sections hold collections of single-file pages, one sub-directory per
   page: `projects/plant_models/` (thermal plant models),
-  `projects/HVAC-stuff/` (home heating and cooling analyses) and
+  `projects/HVAC-stuff/` (home heating and cooling analyses),
   `projects/exotic-heat-engines/` (thermoacoustic and other unusual
-  engines), each with a section `index.html` and `README.md`. A section may
+  engines) and `projects/cosmology/` (expanding-universe models), each with a section `index.html` and `README.md`. A section may
   nest sub-sections the same way: `projects/plant_models/power-generation/`
   holds the reactor plants and its own `famous-failures/` and
   `fictional-plants/` shelves, each with an `index.html`.

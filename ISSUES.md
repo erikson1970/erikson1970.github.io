@@ -2,7 +2,8 @@
 
 Open-issue tracker for `erikson1970.github.io` as a whole (the root landing
 page, `projects/world-history/`, `projects/representing-3d-shapes/`,
-`projects/plant_models/`, `projects/HVAC-stuff/`, and any future project) —
+`projects/plant_models/`, `projects/HVAC-stuff/`,
+`projects/exotic-heat-engines/`, `projects/cosmology/`, and any future project) —
 one shared, continuous history, not split per project.
 
 Severity:
@@ -549,3 +550,16 @@ independent council reviewer covering all three lenses.
 
 No gatekeepers. Minor fixed inline: arrival short of Saturn, shutdown phase
 handling, prose figures, preset wording, assumed alloy label.
+
+### Milestone 19 — Cosmology section: Expanding Sphere Redshift Lab
+Reviewed 2026-12-27 on branch `feature/expanding-sphere` vs. `main` by one
+independent council reviewer covering all three lenses.
+
+| Lens | Verdict |
+|---|---|
+| Content integrity & plausibility | PASS_WITH_MINOR_ISSUES |
+| Static-site architecture / constraints | PASS |
+| Process & documentation consistency | PASS_WITH_MINOR_ISSUES |
+
+No gatekeepers. Minor fixed inline: first-light caption (also in the SPEC),
+four edge-case captions, legend entries for undrawn lines, this review record.
